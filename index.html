@@ -345,9 +345,10 @@ body.dark .home-stat{background:var(--wh);border-color:var(--ice)}
 
     <div class="side__section" data-section="analytics" onclick="toggleSection('analytics')" data-t="nav_analytics"><span data-t="nav_analytics">Аналитика</span><svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
     <button class="nav-item" data-page="dash" onclick="go('dash')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span data-t="nav_dash">Дашборд</span></button>
-    <button class="nav-item" data-page="dc2" onclick="go('dc2')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg><span data-t="nav_dc2">DC2 Pick Reports</span><span class="nav-item__badge new">NEW</span></button>
+    <button class="nav-item" data-page="dc2" onclick="go('dc2')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg><span data-t="nav_dc2">DC2 Pick Reports</span></button>
     <button class="nav-item" data-page="labor" onclick="go('labor')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-t="nav_labor">Labor Control</span></button>
     <button class="nav-item" data-page="prod" onclick="go('prod')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg><span data-t="nav_prod">Продуктивность</span></button>
+    <button class="nav-item" data-page="rollcall" onclick="go('rollcall')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4"/><path d="M8.5 12.5l2 2 4-4.5"/></svg><span data-t="nav_rollcall">Roll Call</span></button>
 
     <div class="side__section" data-section="tools" onclick="toggleSection('tools')" data-t="nav_tools"><span data-t="nav_tools">Инструменты</span><svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
     <button class="nav-item" data-page="flow" onclick="go('flow')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span data-t="nav_flow">Flow Calculator</span></button>
@@ -358,7 +359,6 @@ body.dark .home-stat{background:var(--wh);border-color:var(--ice)}
 
     <div class="side__section" data-section="team" onclick="toggleSection('team')" data-t="nav_team"><span data-t="nav_team">Команда</span><svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
     <button class="nav-item" data-page="crew" onclick="go('crew')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg><span data-t="nav_crew">Состав команды</span></button>
-    <button class="nav-item" data-page="checklist" onclick="go('checklist')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span data-t="nav_checklist">Чек-лист</span></button>
 
     <div class="side__section" data-section="utils" onclick="toggleSection('utils')" data-t="nav_utilities"><span data-t="nav_utilities">Утилиты</span><svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
     <button class="nav-item" data-page="calc" onclick="go('calc')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="8" y1="18" x2="14" y2="18"/></svg><span data-t="nav_calc">Калькулятор</span></button>
@@ -392,7 +392,7 @@ body.dark .home-stat{background:var(--wh);border-color:var(--ice)}
 <script>
 /* ===== NAV ===== */
 let curPage='home';
-const BREADCRUMBS={home:'',dash:'nav_analytics',dc2:'nav_analytics',labor:'nav_analytics',prod:'nav_analytics',flow:'nav_tools',target:'nav_tools',dup:'nav_tools',boxes:'nav_tools',delivery:'nav_tools',crew:'nav_team',checklist:'nav_team',calc:'nav_utilities',notes:'nav_utilities',timer:'nav_utilities',qr:'nav_utilities',music:'nav_utilities',settings:'nav_settings_sec'};
+const BREADCRUMBS={home:'',dash:'nav_analytics',dc2:'nav_analytics',labor:'nav_analytics',prod:'nav_analytics',rollcall:'nav_analytics',flow:'nav_tools',target:'nav_tools',dup:'nav_tools',boxes:'nav_tools',delivery:'nav_tools',crew:'nav_team',calc:'nav_utilities',notes:'nav_utilities',timer:'nav_utilities',qr:'nav_utilities',music:'nav_utilities',settings:'nav_settings_sec'};
 
 function go(p){
   curPage=p;
@@ -412,8 +412,8 @@ function setTitle(title,sub){
 }
 function render(){
   const mc=document.querySelector('.main__content');
-  if(curPage==='dc2'){mc.style.maxWidth='none';mc.style.padding='0';mc.style.overflow='hidden'}
-  else{mc.style.maxWidth=(curPage==='prod'||curPage==='dash'||curPage==='labor'||curPage==='crew')?'1300px':'960px';mc.style.padding='';mc.style.overflow=''}
+  if(curPage==='dc2'||curPage==='labor'||curPage==='rollcall'){mc.style.maxWidth='none';mc.style.padding='0';mc.style.overflow='hidden'}
+  else{mc.style.maxWidth=(curPage==='prod'||curPage==='dash'||curPage==='crew')?'1300px':'960px';mc.style.padding='';mc.style.overflow=''}
   if(curPage==='home')renderHome();
   else if(curPage==='flow')renderFlow();
   else if(curPage==='dup')renderDup();
@@ -423,7 +423,6 @@ function render(){
   else if(curPage==='notes')renderNotes();
   else if(curPage==='boxes')renderBoxes();
   else if(curPage==='delivery')renderDelivery();
-  else if(curPage==='checklist')renderChecklist();
   else if(curPage==='timer')renderTimer();
   else if(curPage==='qr')renderQR();
   else if(curPage==='music')renderMusic();
@@ -432,6 +431,7 @@ function render(){
   else if(curPage==='crew')renderCrew();
   else if(curPage==='settings')renderSettings();
   else if(curPage==='dc2')renderDC2();
+  else if(curPage==='rollcall')renderRollCall();
 }
 
 /* ===== COLLAPSIBLE SIDEBAR ===== */
@@ -459,6 +459,20 @@ function renderDC2(){
   setTitle('DC2 Pick Reports',t('dc2_desc'));
   const mc=document.getElementById('content');
   mc.innerHTML='<iframe class="dc2-frame" id="dc2Frame" src="./dc2-pick-reports.html" allow="clipboard-write" title="DC2 Pick Reports"></iframe>';
+}
+
+/* ===== ROLL CALL PAGE ===== */
+function renderRollCall(){
+  setTitle('Roll Call',t('rollcall_desc'));
+  const mc=document.getElementById('content');
+  mc.innerHTML='<iframe class="dc2-frame" id="rollcallFrame" src="./dc2-pick-reports.html#rollcall" allow="clipboard-write" title="Roll Call"></iframe>';
+}
+
+/* ===== LABOR CONTROL PAGE ===== */
+function renderLabor(){
+  setTitle('Labor Control',t('labor_desc'));
+  const mc=document.getElementById('content');
+  mc.innerHTML='<iframe class="dc2-frame" id="laborFrame" src="./labor-control.html" allow="clipboard-write" title="Labor Control"></iframe>';
 }
 
 /* ===== HOME ===== */
@@ -530,9 +544,10 @@ function renderHome(){
   <div class="home-section">${t('nav_analytics')}</div>
   <div class="home-grid">
     <div class="home-card" onclick="go('dash')"><div class="home-card__icon" style="background:#e8eaf6"><svg fill="none" viewBox="0 0 24 24" stroke="#1a237e" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><line x1="2" y1="20" x2="22" y2="20"/></svg></div><h3>${t('nav_dash')}</h3><p>${t('dash_desc')}</p></div>
-    <div class="home-card" onclick="go('dc2')" style="border-left:3px solid var(--am)"><div class="home-card__icon" style="background:#f3e5f5"><svg fill="none" viewBox="0 0 24 24" stroke="#7b1fa2" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg></div><h3>DC2 Pick Reports <span style="font-size:.6rem;background:var(--am);color:var(--nvd);padding:2px 6px;border-radius:6px;vertical-align:middle;font-weight:700">NEW</span></h3><p>${t('dc2_desc')}</p></div>
+    <div class="home-card" onclick="go('dc2')"><div class="home-card__icon" style="background:#f3e5f5"><svg fill="none" viewBox="0 0 24 24" stroke="#7b1fa2" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg></div><h3>DC2 Pick Reports</h3><p>${t('dc2_desc')}</p></div>
     <div class="home-card" onclick="go('labor')"><div class="home-card__icon" style="background:#e8eaf6"><svg fill="none" viewBox="0 0 24 24" stroke="#1a237e" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div><h3>${t('nav_labor')}</h3><p>${t('labor_desc')}</p></div>
     <div class="home-card" onclick="go('prod')"><div class="home-card__icon" style="background:#e8f5e9"><svg fill="none" viewBox="0 0 24 24" stroke="#2e7d32" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div><h3>${t('nav_prod')}</h3><p>${t('prod_desc')}</p></div>
+    <div class="home-card" onclick="go('rollcall')"><div class="home-card__icon" style="background:#e0f7fa"><svg fill="none" viewBox="0 0 24 24" stroke="#00838f" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4"/><path d="M8.5 12.5l2 2 4-4.5"/></svg></div><h3>Roll Call</h3><p>${t('rollcall_desc')}</p></div>
   </div>
 
   <div class="home-section">${t('nav_tools')}</div>
@@ -547,7 +562,6 @@ function renderHome(){
   <div class="home-section">${t('nav_team')}</div>
   <div class="home-grid">
     <div class="home-card" onclick="go('crew')"><div class="home-card__icon" style="background:#e8eaf6"><svg fill="none" viewBox="0 0 24 24" stroke="#1a237e" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg></div><h3>${t('nav_crew')}</h3><p>${t('crew_desc')}</p></div>
-    <div class="home-card" onclick="go('checklist')"><div class="home-card__icon" style="background:#e0f7fa"><svg fill="none" viewBox="0 0 24 24" stroke="#00838f" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>${t('nav_checklist')}</h3><p>${t('checklist_desc')}</p></div>
   </div>
 
   <div class="home-section">${t('nav_utilities')}</div>
@@ -2324,7 +2338,7 @@ ru:{
   home_title:'Главная',home_sub:'Панель инструментов GLP-C',
   greet_morning:'Доброе утро',greet_day:'Добрый день',greet_evening:'Добрый вечер',greet_night:'Доброй ночи',
   on_shift:'На смене',transitions:'Переходов',tasks_left:'Задач осталось',all_done:'Все задачи выполнены ✓',tasks_done:'Задач выполнено',shift_remaining:'До конца смены',home_welcome:'Ваш центр управления складскими операциями',
-  nav_analytics:'Аналитика и отчёты',nav_team:'Команда',nav_utilities:'Утилиты',nav_dc2:'DC2 Pick Reports',dc2_desc:'Аналитика пикинга и консолидации DC2.',labor_desc:'Контроль трудозатрат на складе.',qr_desc:'Генерация QR кода для ссылок.',crew_desc:'Классификация новичков и ветеранов.',
+  nav_analytics:'Аналитика и отчёты',nav_team:'Команда',nav_utilities:'Утилиты',nav_dc2:'DC2 Pick Reports',dc2_desc:'Аналитика пикинга и консолидации DC2.',labor_desc:'Контроль трудозатрат на складе.',qr_desc:'Генерация QR кода для ссылок.',crew_desc:'Классификация новичков и ветеранов.',nav_rollcall:'Roll Call',rollcall_desc:'Формирование Roll Call для начала/конца смены.',
   tasks_title:'Задачи на смену',no_tasks:'Нет задач. Добавьте первую.',new_task:'Новая задача...',add:'Добавить',
   flow_title:'Flow Calculator',flow_sub:'Автоматический расчёт часовки',
   shift_params:'Параметры смены',date:'Дата',shift:'Смена',day_shift:'День (06:00–16:45)',night_shift:'Ночь (18:00–04:45)',total_people:'Всего людей',lunch:'Обед',
@@ -2360,7 +2374,7 @@ uk:{
   home_title:'Головна',home_sub:'Панель інструментів GLP-C',
   greet_morning:'Доброго ранку',greet_day:'Добрий день',greet_evening:'Добрий вечір',greet_night:'Доброї ночі',
   on_shift:'На зміні',transitions:'Переходів',tasks_left:'Завдань залишилось',all_done:'Усі завдання виконані ✓',tasks_done:'Завдань виконано',shift_remaining:'До кінця зміни',home_welcome:'Ваш центр управління складськими операціями',
-  nav_analytics:'Аналітика та звіти',nav_team:'Команда',nav_utilities:'Утиліти',nav_dc2:'DC2 Pick Reports',dc2_desc:'Аналітика пікінгу та консолідації DC2.',labor_desc:'Контроль трудовитрат на складі.',qr_desc:'Генерація QR коду для посилань.',crew_desc:'Класифікація новачків та ветеранів.',
+  nav_analytics:'Аналітика та звіти',nav_team:'Команда',nav_utilities:'Утиліти',nav_dc2:'DC2 Pick Reports',dc2_desc:'Аналітика пікінгу та консолідації DC2.',labor_desc:'Контроль трудовитрат на складі.',qr_desc:'Генерація QR коду для посилань.',crew_desc:'Класифікація новачків та ветеранів.',nav_rollcall:'Roll Call',rollcall_desc:'Формування Roll Call для початку/кінця зміни.',
   tasks_title:'Завдання на зміну',no_tasks:'Немає завдань. Додайте перше.',new_task:'Нове завдання...',add:'Додати',
   flow_title:'Flow Calculator',flow_sub:'Автоматичний розрахунок годинки',
   shift_params:'Параметри зміни',date:'Дата',shift:'Зміна',day_shift:'День (06:00–16:45)',night_shift:'Ніч (18:00–04:45)',total_people:'Всього людей',lunch:'Обід',
@@ -2396,7 +2410,7 @@ pl:{
   home_title:'Strona główna',home_sub:'Panel narzędzi GLP-C',
   greet_morning:'Dzień dobry',greet_day:'Dzień dobry',greet_evening:'Dobry wieczór',greet_night:'Dobrej nocy',
   on_shift:'Na zmianie',transitions:'Przejść',tasks_left:'Zadań pozostało',all_done:'Wszystkie zadania wykonane ✓',tasks_done:'Zadań wykonano',shift_remaining:'Do końca zmiany',home_welcome:'Twoje centrum zarządzania operacjami magazynowymi',
-  nav_analytics:'Analityka i raporty',nav_team:'Zespół',nav_utilities:'Narzędzia dodatkowe',nav_dc2:'DC2 Pick Reports',dc2_desc:'Analityka pickingu i konsolidacji DC2.',labor_desc:'Kontrola kosztów pracy w magazynie.',qr_desc:'Generowanie kodów QR dla linków.',crew_desc:'Klasyfikacja nowych i doświadczonych.',
+  nav_analytics:'Analityka i raporty',nav_team:'Zespół',nav_utilities:'Narzędzia dodatkowe',nav_dc2:'DC2 Pick Reports',dc2_desc:'Analityka pickingu i konsolidacji DC2.',labor_desc:'Kontrola kosztów pracy w magazynie.',qr_desc:'Generowanie kodów QR dla linków.',crew_desc:'Klasyfikacja nowych i doświadczonych.',nav_rollcall:'Roll Call',rollcall_desc:'Generowanie Roll Call na początek/koniec zmiany.',
   tasks_title:'Zadania na zmianę',no_tasks:'Brak zadań. Dodaj pierwsze.',new_task:'Nowe zadanie...',add:'Dodaj',
   flow_title:'Flow Calculator',flow_sub:'Automatyczne obliczanie godzin',
   shift_params:'Parametry zmiany',date:'Data',shift:'Zmiana',day_shift:'Dzień (06:00–16:45)',night_shift:'Noc (18:00–04:45)',total_people:'Łącznie osób',lunch:'Obiad',
@@ -2432,7 +2446,7 @@ en:{
   home_title:'Home',home_sub:'GLP-C Dashboard',
   greet_morning:'Good morning',greet_day:'Good afternoon',greet_evening:'Good evening',greet_night:'Good night',
   on_shift:'On shift',transitions:'Transitions',tasks_left:'Tasks remaining',all_done:'All tasks done ✓',tasks_done:'Tasks done',shift_remaining:'Shift remaining',home_welcome:'Your warehouse operations command center',
-  nav_analytics:'Analytics & Reports',nav_team:'Team',nav_utilities:'Utilities',nav_dc2:'DC2 Pick Reports',dc2_desc:'DC2 picking & consolidation analytics.',labor_desc:'Warehouse labor cost control.',qr_desc:'Generate QR codes for links.',crew_desc:'Classify new hires and veterans.',
+  nav_analytics:'Analytics & Reports',nav_team:'Team',nav_utilities:'Utilities',nav_dc2:'DC2 Pick Reports',dc2_desc:'DC2 picking & consolidation analytics.',labor_desc:'Warehouse labor cost control.',qr_desc:'Generate QR codes for links.',crew_desc:'Classify new hires and veterans.',nav_rollcall:'Roll Call',rollcall_desc:'Generate start/end shift roll call.',
   tasks_title:'Shift Tasks',no_tasks:'No tasks. Add the first one.',new_task:'New task...',add:'Add',
   flow_title:'Flow Calculator',flow_sub:'Automatic hour calculation',
   shift_params:'Shift Parameters',date:'Date',shift:'Shift',day_shift:'Day (06:00–16:45)',night_shift:'Night (18:00–04:45)',total_people:'Total people',lunch:'Lunch',
@@ -2468,7 +2482,7 @@ es:{
   home_title:'Inicio',home_sub:'Panel de herramientas GLP-C',
   greet_morning:'Buenos días',greet_day:'Buenas tardes',greet_evening:'Buenas tardes',greet_night:'Buenas noches',
   on_shift:'En turno',transitions:'Transiciones',tasks_left:'Tareas restantes',all_done:'Todas las tareas completadas ✓',tasks_done:'Tareas completadas',shift_remaining:'Tiempo restante',home_welcome:'Tu centro de operaciones de almacén',
-  nav_analytics:'Analítica e informes',nav_team:'Equipo',nav_utilities:'Utilidades',nav_dc2:'DC2 Pick Reports',dc2_desc:'Analítica de picking y consolidación DC2.',labor_desc:'Control de costes laborales del almacén.',qr_desc:'Generar códigos QR para enlaces.',crew_desc:'Clasificación de nuevos y veteranos.',
+  nav_analytics:'Analítica e informes',nav_team:'Equipo',nav_utilities:'Utilidades',nav_dc2:'DC2 Pick Reports',dc2_desc:'Analítica de picking y consolidación DC2.',labor_desc:'Control de costes laborales del almacén.',qr_desc:'Generar códigos QR para enlaces.',crew_desc:'Clasificación de nuevos y veteranos.',nav_rollcall:'Roll Call',rollcall_desc:'Generar roll call de inicio/fin de turno.',
   tasks_title:'Tareas del turno',no_tasks:'Sin tareas. Añade la primera.',new_task:'Nueva tarea...',add:'Añadir',
   flow_title:'Flow Calculator',flow_sub:'Cálculo automático de horas',shift_params:'Parámetros del turno',date:'Fecha',shift:'Turno',day_shift:'Día (06:00–16:45)',night_shift:'Noche (18:00–04:45)',total_people:'Total personas',lunch:'Almuerzo',
   roster:'Distribución inicial',logins:'Logins',distributed:'Asignados',of:'de',remaining:'Restantes',excess:'Exceso',
@@ -2503,7 +2517,7 @@ zh:{
   home_title:'首页',home_sub:'GLP-C工具面板',
   greet_morning:'早上好',greet_day:'下午好',greet_evening:'晚上好',greet_night:'晚安',
   on_shift:'在岗',transitions:'转移次数',tasks_left:'剩余任务',all_done:'所有任务已完成 ✓',tasks_done:'已完成任务',shift_remaining:'班次剩余时间',home_welcome:'您的仓库运营管理中心',
-  nav_analytics:'分析与报表',nav_team:'团队',nav_utilities:'实用工具',nav_dc2:'DC2 Pick Reports',dc2_desc:'DC2拣货与合并分析。',labor_desc:'仓库劳动力成本控制。',qr_desc:'生成链接二维码。',crew_desc:'新人与老员工分类。',
+  nav_analytics:'分析与报表',nav_team:'团队',nav_utilities:'实用工具',nav_dc2:'DC2 Pick Reports',dc2_desc:'DC2拣货与合并分析。',labor_desc:'仓库劳动力成本控制。',qr_desc:'生成链接二维码。',crew_desc:'新人与老员工分类。',nav_rollcall:'Roll Call',rollcall_desc:'生成班次开始/结束的Roll Call。',
   tasks_title:'班次任务',no_tasks:'暂无任务，添加第一个。',new_task:'新任务...',add:'添加',
   flow_title:'Flow计算器',flow_sub:'自动工时计算',
   shift_params:'班次参数',date:'日期',shift:'班次',day_shift:'白班 (06:00–16:45)',night_shift:'夜班 (18:00–04:45)',total_people:'总人数',lunch:'午餐',
@@ -3068,217 +3082,8 @@ function importCrewPaste(){
   });
   saveCrew();renderCrew();toast(t('added')+': '+added);
 }
-/* ===== WAREHOUSE LABOR CONTROL ===== */
-const WLC_PROCS=['Pick','Consolidation','Putaway','Wholesale','Abnormal'];
-const WLC_PC={Pick:'#3b82f6',Consolidation:'#a855f7',Putaway:'#0d9488',Wholesale:'#f59e0b',Abnormal:'#ef4444',Home:'#6b7280','GLP B':'#6366f1'};
-const WLC_DR=['Operator'],WLC_IR=['Spider','Yard Coordinator','Audit','Instructor','Training','LO','Day 1','Day 2','Retraining','Conveyor (Multi/Single)','Stacker','Housekeeping','Other',
-'Training Pick','Training Consolidation','Training Putaway','Training Wholesale','Training Abnormal',
-'Instructor Pick','Instructor Consolidation','Instructor Putaway','Instructor Wholesale','Instructor Abnormal',
-'Day 1 Pick','Day 1 Consolidation','Day 1 Putaway','Day 1 Wholesale','Day 1 Abnormal',
-'Day 2 Pick','Day 2 Consolidation','Day 2 Putaway','Day 2 Wholesale','Day 2 Abnormal',
-'Retraining Pick','Retraining Consolidation','Retraining Putaway','Retraining Wholesale','Retraining Abnormal'];
-const WLC_SHIFTS={day:{SS:360,SE:1005,SE_EXT:1065,BS:705,BE:750,FSH:10,FSH_EXT:11},night:{SS:1080,SE:1605,SE_EXT:1605,BS:1425,BE:1470,FSH:10,FSH_EXT:10}};
-const WLC_CPS_DAY=[540,720,900,1005],WLC_CPS_DAY_EXT=[540,720,900,1005,1065],WLC_CPS_NIGHT=[1200,1380,1500,1605];
-let wlcShift='day',wlcTab=0;
-let WS=wlcLoadS();
-function wlcDS(){return{ops:[],trs:[],fout:{},sd:new Date().toISOString().slice(0,10),shift:'day',extended:false}}
-function wlcLoadS(){try{const s=localStorage.getItem('glpc_wlc');return s?JSON.parse(s):wlcDS()}catch(e){return wlcDS()}}
-function wlcSaveS(){localStorage.setItem('glpc_wlc',JSON.stringify(WS))}
-function wlcSS(){return WLC_SHIFTS[wlcShift].SS}
-function wlcSE(){return WS.extended?WLC_SHIFTS[wlcShift].SE_EXT:WLC_SHIFTS[wlcShift].SE}
-function wlcBS(){return WLC_SHIFTS[wlcShift].BS}
-function wlcBE(){return WLC_SHIFTS[wlcShift].BE}
-function wlcFSH(){return WS.extended?WLC_SHIFTS[wlcShift].FSH_EXT:WLC_SHIFTS[wlcShift].FSH}
-function wlcGetCPS(){if(wlcShift==='night')return WLC_CPS_NIGHT;return WS.extended?WLC_CPS_DAY_EXT:WLC_CPS_DAY}
-function wlcT2M(t){if(typeof t==='string'){const p=t.split(':');return parseInt(p[0])*60+parseInt(p[1])}return t}
-function wlcM2T(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-function wlcNet(s,e){if(e<=s)return 0;const bs=wlcBS(),be=wlcBE();return(e-s)-Math.max(0,Math.min(e,be)-Math.max(s,bs))}
-function wlcFH(h){return isNaN(h)||!isFinite(h)?'0.00':h.toFixed(2)}
-function wlcGetCur(id){const op=WS.ops.find(o=>o.id===id);if(!op)return null;const ts=WS.trs.filter(t=>t.oid===id).sort((a,b)=>a.tm-b.tm);if(!ts.length)return{pr:op.pr,cat:op.cat,rl:op.rl,lt:null};const l=ts[ts.length-1];return{pr:l.tp,cat:l.nc,rl:l.nr,lt:l.tm}}
-function wlcGetIvs(id){const op=WS.ops.find(o=>o.id===id);if(!op)return[];const ts=WS.trs.filter(t=>t.oid===id).sort((a,b)=>a.tm-b.tm);const ivs=[];let cs=op.st||wlcSS(),cp=op.pr,cc=op.cat,cr=op.rl;
-for(const t of ts){if(cp!=='Home'&&cp!=='GLP B')ivs.push({s:cs,e:t.tm,pr:cp,cat:cc,rl:cr});cs=t.tm;cp=t.tp;cc=t.nc;cr=t.nr}
-if(cp!=='Home'&&cp!=='GLP B')ivs.push({s:cs,e:wlcSE(),pr:cp,cat:cc,rl:cr});return ivs}
-function wlcGetHrs(id){const ivs=wlcGetIvs(id);let t=0,d=0,i=0;for(const v of ivs){const n=wlcNet(v.s,v.e);t+=n;if(v.cat==='Direct')d+=n;else i+=n}return{total:t/60,direct:d/60,indirect:i/60,ivs}}
-function wlcGetAgg(){
-const d={to:WS.ops.length,th:0,dh:0,ih:0,pr:{},combo:{pickConsol:{t:0,d:0,i:0,ops:new Set()},putaway:{t:0,d:0,i:0,ops:new Set()},abnormal:{t:0,d:0,i:0,ops:new Set()}}};
-WLC_PROCS.forEach(p=>{d.pr[p]={t:0,d:0,i:0,ops:new Set()}});
-for(const op of WS.ops){const h=wlcGetHrs(op.id);d.th+=h.total;d.dh+=h.direct;d.ih+=h.indirect;
-for(const v of h.ivs){const n=wlcNet(v.s,v.e)/60;if(d.pr[v.pr]){d.pr[v.pr].t+=n;d.pr[v.pr].ops.add(op.id);if(v.cat==='Direct')d.pr[v.pr].d+=n;else d.pr[v.pr].i+=n}
-if(v.pr==='Pick'||v.pr==='Consolidation'){d.combo.pickConsol.t+=n;d.combo.pickConsol.ops.add(op.id);if(v.cat==='Direct')d.combo.pickConsol.d+=n;else d.combo.pickConsol.i+=n}
-if(v.pr==='Putaway'){d.combo.putaway.t+=n;d.combo.putaway.ops.add(op.id);if(v.cat==='Direct')d.combo.putaway.d+=n;else d.combo.putaway.i+=n}
-if(v.pr==='Abnormal'){d.combo.abnormal.t+=n;d.combo.abnormal.ops.add(op.id);if(v.cat==='Direct')d.combo.abnormal.d+=n;else d.combo.abnormal.i+=n}
-}}return d}
-function wlcUpdRoles(cid,rid){const c=document.getElementById(cid).value,s=document.getElementById(rid);s.innerHTML='';(c==='Direct'?WLC_DR:WLC_IR).forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;s.appendChild(o)})}
 
-function renderLabor(){
-  setTitle('Labor Control','Warehouse Labor Control');
-  wlcShift=WS.shift||'day';
-  const tabs=['👥 Headcount','📊 Dashboard','🚀 Register','🔄 Transfers','👥 Team','📋 History','📈 Flow Board'];
-  const el=document.getElementById('content');
-  const tabH=tabs.map((t,i)=>`<button class="ptab${wlcTab===i?' on':''}" onclick="wlcTab=${i};renderLabor()" style="font-size:.72rem;padding:6px 8px">${t}</button>`).join('');
-  el.innerHTML=`<div class="ptabs" style="flex-wrap:wrap">${tabH}</div><div id="wlcBody"></div>`;
-  [wlcRenderHC,wlcRenderDash,wlcRenderReg,wlcRenderTr,wlcRenderTeam,wlcRenderHist,wlcRenderFlow][wlcTab]();
-}
-function wlcRenderHC(){
-  if(!WS.hc)WS.hc={};if(!WS.hcLogins)WS.hcLogins={};
-  const procs=WLC_PROCS;
-  const totalPpl=procs.reduce((s,p)=>s+(parseInt(WS.hc[p])||0),0);
-  let h=`<div class="cd"><h3><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Headcount — Start of Shift</h3>
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-    <div style="font-size:.78rem;color:var(--txl)">Shift:</div>
-    <select class="fs" style="width:auto" onchange="wlcShift=this.value;WS.shift=this.value;wlcSaveS()">
-      <option value="day"${wlcShift==='day'?' selected':''}>☀️ Day (06:00–16:45)</option>
-      <option value="night"${wlcShift==='night'?' selected':''}>🌙 Night (18:00–04:45)</option>
-    </select>
-    <div style="margin-left:auto;font-size:.85rem;font-weight:700;color:var(--nv)">Total: ${totalPpl}</div>
-  </div>`;
-  procs.forEach(p=>{
-    const cnt=WS.hc[p]||0;const logins=WS.hcLogins[p]||'';
-    h+=`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ice)">
-      <div style="width:10px;height:10px;border-radius:50%;background:${WLC_PC[p]};flex-shrink:0"></div>
-      <div style="width:120px;font-weight:600;font-size:.82rem;color:${WLC_PC[p]}">${p}</div>
-      <input type="number" class="fi" value="${cnt}" min="0" style="width:60px;text-align:center;padding:5px;font-size:.85rem;font-weight:700" onchange="WS.hc['${p}']=parseInt(this.value)||0;wlcSaveS();wlcRenderHC()">
-      <input type="text" class="fi" placeholder="Logins..." value="${esc(logins)}" style="flex:1;padding:5px 8px;font-size:.76rem" onchange="WS.hcLogins['${p}']=this.value;wlcSaveS()">
-    </div>`;
-  });
-  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:2px solid var(--ice)">
-    <div style="font-size:.85rem;font-weight:700">Total: <span style="color:var(--nv);font-size:1.1rem">${totalPpl}</span></div>
-    <button class="btn bg bsm" onclick="WS.hc={};WS.hcLogins={};wlcSaveS();wlcRenderHC()">Clear</button>
-  </div></div>`;
-  document.getElementById('wlcBody').innerHTML=h;
-}
-function wlcRenderDash(){
-  const d=wlcGetAgg();const dp=d.th>0?(d.dh/d.th*100):0;
-  let h=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">`;
-  [{l:'Operators',v:d.to,c:'var(--nv)'},{l:'Total Hours',v:wlcFH(d.th),c:'var(--nv)'},{l:'Direct Hours',v:wlcFH(d.dh),c:'var(--su)'},{l:'Indirect Hours',v:wlcFH(d.ih),c:'var(--am)'}].forEach(k=>{
-    h+=`<div class="cd" style="text-align:center;padding:14px"><div style="font-size:1.4rem;font-weight:800;color:${k.c}">${k.v}</div><div style="font-size:.7rem;color:var(--txl);margin-top:2px">${k.l}</div></div>`;
-  });
-  h+='</div>';
-  h+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">`;
-  WLC_PROCS.forEach(p=>{const pd=d.pr[p];const dp2=pd.t>0?(pd.d/pd.t*100):0;
-    h+=`<div class="cd"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><div style="width:10px;height:10px;border-radius:50%;background:${WLC_PC[p]}"></div><b>${p}</b></div>
-    <div class="rw"><div style="flex:1;text-align:center"><div style="font-size:1.1rem;font-weight:700">${wlcFH(pd.t)}</div><div style="font-size:.65rem;color:var(--txl)">Total h</div></div>
-    <div style="flex:1;text-align:center"><div style="font-size:1.1rem;font-weight:700;color:var(--su)">${wlcFH(pd.d)}</div><div style="font-size:.65rem;color:var(--txl)">Direct</div></div>
-    <div style="flex:1;text-align:center"><div style="font-size:1.1rem;font-weight:700;color:var(--am)">${wlcFH(pd.i)}</div><div style="font-size:.65rem;color:var(--txl)">Indirect</div></div></div>
-    <div style="height:6px;background:var(--ice);border-radius:3px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${dp2}%;background:var(--su);border-radius:3px"></div></div>
-    <div style="font-size:.65rem;color:var(--txl);margin-top:2px">${pd.ops.size} ops · D ${dp2.toFixed(0)}%</div></div>`;
-  });
-  h+='</div>';
-  // Combo cards
-  h+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">`;
-  [{l:'Pick + Consolidation',d:d.combo.pickConsol,c:'var(--nv)'},{l:'Putaway',d:d.combo.putaway,c:'#0d9488'},{l:'Abnormal',d:d.combo.abnormal,c:'var(--dg)'}].forEach(g=>{
-    h+=`<div class="cd"><b>${g.l}</b><div class="rw" style="margin-top:6px"><div style="flex:1;text-align:center"><div style="font-weight:700">${wlcFH(g.d.t)}</div><div style="font-size:.6rem;color:var(--txl)">Total</div></div>
-    <div style="flex:1;text-align:center"><div style="font-weight:700;color:var(--su)">${wlcFH(g.d.d)}</div><div style="font-size:.6rem;color:var(--txl)">Direct</div></div>
-    <div style="flex:1;text-align:center"><div style="font-weight:700;color:var(--am)">${wlcFH(g.d.i)}</div><div style="font-size:.6rem;color:var(--txl)">Indirect</div></div></div></div>`;
-  });
-  h+='</div>';
-  h+=`<div class="cd" style="margin-top:10px"><div class="acts"><button class="btn bs" onclick="wlcExpCSV()">📊 Export CSV</button><button class="btn bg" onclick="if(confirm('Reset all Labor Control data?')){WS=wlcDS();wlcSaveS();renderLabor()}">🗑️ Reset</button></div></div>`;
-  document.getElementById('wlcBody').innerHTML=h;
-}
-function wlcRenderReg(){
-  let h=`<div class="cd"><h3>Register Operator</h3><div class="rw" style="flex-wrap:wrap;gap:8px">
-    <div class="fg"><span class="fl">Operator ID</span><input class="fi" id="wOpId" placeholder="e.g. 123456"></div>
-    <div class="fg"><span class="fl">Name</span><input class="fi" id="wOpNm" placeholder="e.g. John"></div>
-    <div class="fg"><span class="fl">Process</span><select class="fs" id="wOpPr">${WLC_PROCS.map(p=>'<option>'+p+'</option>').join('')}</select></div>
-    <div class="fg"><span class="fl">Category</span><select class="fs" id="wOpCat" onchange="wlcUpdRoles('wOpCat','wOpRl')"><option>Direct</option><option>Indirect</option></select></div>
-    <div class="fg"><span class="fl">Role</span><select class="fs" id="wOpRl"><option>Operator</option></select></div>
-    <div class="fg"><span class="fl">Start Time</span><input type="time" class="fi" id="wOpSt" value="06:00"></div>
-  </div><div class="acts"><button class="btn bp" onclick="wlcRegOp()">➕ Register</button></div></div>`;
-  h+=`<div class="cd"><h3>Registered (${WS.ops.length})</h3>`;
-  if(!WS.ops.length)h+='<p style="color:var(--txl)">No operators yet</p>';
-  else{
-    h+=`<div class="tw"><table class="t"><thead><tr><th>ID</th><th>Name</th><th>Start</th><th>Process</th><th>Cat</th><th>Role</th><th></th></tr></thead><tbody>`;
-    WS.ops.forEach(o=>{h+=`<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.nm||'—')}</td><td>${wlcM2T(o.st||wlcSS())}</td><td style="color:${WLC_PC[o.pr]}">${o.pr}</td><td>${o.cat}</td><td style="font-size:.72rem">${o.rl}</td><td><button class="btn bg bsm" onclick="wlcRmOp('${esc(o.id)}')">✕</button></td></tr>`});
-    h+='</tbody></table></div>';
-  }
-  h+='</div>';
-  document.getElementById('wlcBody').innerHTML=h;
-}
-function wlcRegOp(){const id=(document.getElementById('wOpId').value||'').trim(),nm=(document.getElementById('wOpNm').value||'').trim(),pr=document.getElementById('wOpPr').value,cat=document.getElementById('wOpCat').value,rl=document.getElementById('wOpRl').value;
-  if(!id){toast(t('enter_data'));return}if(WS.ops.find(o=>o.id===id)){toast('Already registered: '+id);return}
-  const st=wlcT2M(document.getElementById('wOpSt').value||'06:00');WS.ops.push({id,nm,pr,cat,rl,st});wlcSaveS();document.getElementById('wOpId').value='';document.getElementById('wOpNm').value='';toast('Registered: '+id);wlcRenderReg()}
-function wlcRmOp(id){WS.ops=WS.ops.filter(o=>o.id!==id);WS.trs=WS.trs.filter(t=>t.oid!==id);wlcSaveS();wlcRenderReg()}
-function wlcRenderTr(){
-  let h=`<div class="cd"><h3>Record Transfer</h3><div class="rw" style="flex-wrap:wrap;gap:8px">
-    <div class="fg"><span class="fl">Operator ID</span><input class="fi" id="wTrId" placeholder="ID" oninput="wlcAutoFrom()"></div>
-    <div class="fg"><span class="fl">Time</span><input type="time" class="fi" id="wTrTm" value="${new Date().toTimeString().slice(0,5)}"></div>
-    <div class="fg"><span class="fl">From (auto)</span><input class="fi" id="wTrFr" readonly style="opacity:.6"></div>
-    <div class="fg"><span class="fl">To</span><select class="fs" id="wTrTo"><option value="">Select...</option>${WLC_PROCS.map(p=>'<option>'+p+'</option>').join('')}<option value="Home">🏠 Home</option><option value="GLP B">🔀 GLP B</option></select></div>
-    <div class="fg"><span class="fl">Category</span><select class="fs" id="wTrCat" onchange="wlcUpdRoles('wTrCat','wTrRl')"><option>Direct</option><option>Indirect</option></select></div>
-    <div class="fg"><span class="fl">Role</span><select class="fs" id="wTrRl"><option>Operator</option></select></div>
-  </div><div class="acts"><button class="btn bp" onclick="wlcRecTr()">🔄 Record Transfer</button></div></div>`;
-  h+=`<div class="cd"><h3>Recent Transfers</h3>`;
-  const ss=[...WS.trs].sort((a,b)=>b.tm-a.tm);
-  if(!ss.length)h+='<p style="color:var(--txl)">No transfers yet</p>';
-  else{
-    h+=`<div class="tw"><table class="t"><thead><tr><th>Time</th><th>Operator</th><th>From</th><th>To</th><th>Cat</th><th>Role</th><th></th></tr></thead><tbody>`;
-    ss.forEach((t,i)=>{const idx=WS.trs.indexOf(t);h+=`<tr><td><b>${wlcM2T(t.tm)}</b></td><td>${esc(t.oid)}</td><td style="color:${WLC_PC[t.fp]||'#6b7280'}">${t.fp}</td><td style="color:${WLC_PC[t.tp]||'#6b7280'}">${t.tp==='Home'?'🏠 Home':t.tp==='GLP B'?'🔀 GLP B':t.tp}</td><td>${t.nc}</td><td style="font-size:.72rem">${t.nr}</td><td><button class="btn bg bsm" onclick="wlcRmTr(${idx})">✕</button></td></tr>`});
-    h+='</tbody></table></div>';
-  }
-  h+='</div>';
-  document.getElementById('wlcBody').innerHTML=h;
-}
-function wlcAutoFrom(){const id=(document.getElementById('wTrId').value||'').trim(),cs=wlcGetCur(id);document.getElementById('wTrFr').value=cs?cs.pr:''}
-function wlcRecTr(){const oid=(document.getElementById('wTrId').value||'').trim(),ts=document.getElementById('wTrTm').value,tp=document.getElementById('wTrTo').value;let nc=document.getElementById('wTrCat').value,nr=document.getElementById('wTrRl').value;
-  if(!oid){toast('Enter Operator ID');return}if(!WS.ops.find(o=>o.id===oid)){toast('Not registered: '+oid);return}if(!ts||!tp){toast('Select time and destination');return}
-  const tm=wlcT2M(ts);const cs=wlcGetCur(oid);const fp=cs?cs.pr:WS.ops.find(o=>o.id===oid).pr;const pc=cs?cs.cat:'Direct';const prl=cs?cs.rl:'Operator';
-  if(tp==='Home'||tp==='GLP B'){nc='—';nr='—'}
-  WS.trs.push({oid,tm,fp,tp,pc,prl,nc,nr});WS.trs.sort((a,b)=>a.tm-b.tm);wlcSaveS();
-  document.getElementById('wTrId').value='';document.getElementById('wTrFr').value='';document.getElementById('wTrTo').value='';toast('Transfer: '+oid+' → '+tp);wlcRenderTr()}
-function wlcRmTr(idx){WS.trs.splice(idx,1);wlcSaveS();wlcRenderTr()}
-function wlcRenderTeam(){
-  let ops=WS.ops.map(o=>{const cs=wlcGetCur(o.id),h=wlcGetHrs(o.id);return{...o,cp:cs.pr,cc:cs.cat,cr:cs.rl,lt:cs.lt,h}});
-  let h=`<div class="cd"><h3>Team Overview (${ops.length})</h3>`;
-  if(!ops.length)h+='<p style="color:var(--txl)">No operators</p>';
-  else{
-    h+=`<div class="tw"><table class="t"><thead><tr><th>ID</th><th>Name</th><th>Current</th><th>Cat</th><th>Role</th><th style="text-align:right">Total h</th><th style="text-align:right">Direct</th><th style="text-align:right">Indirect</th></tr></thead><tbody>`;
-    ops.forEach(o=>{h+=`<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.nm||'—')}</td><td style="color:${WLC_PC[o.cp]||'#6b7280'}">${o.cp==='Home'?'🏠':o.cp}</td><td>${o.cc}</td><td style="font-size:.72rem">${o.cr}</td><td class="mn" style="text-align:right;font-weight:700">${wlcFH(o.h.total)}</td><td class="mn" style="text-align:right;color:var(--su)">${wlcFH(o.h.direct)}</td><td class="mn" style="text-align:right;color:var(--am)">${wlcFH(o.h.indirect)}</td></tr>`});
-    h+='</tbody></table></div>';
-  }
-  h+='</div>';
-  document.getElementById('wlcBody').innerHTML=h;
-}
-function wlcRenderHist(){
-  const ss=[...WS.trs].sort((a,b)=>b.tm-a.tm);
-  let h=`<div class="cd"><h3>Movement History (${ss.length})</h3>`;
-  if(!ss.length)h+='<p style="color:var(--txl)">No movements</p>';
-  else{
-    h+=`<div class="tw"><table class="t"><thead><tr><th>Time</th><th>Operator</th><th>From</th><th>To</th><th>Prev Cat</th><th>New Cat</th><th>New Role</th></tr></thead><tbody>`;
-    ss.forEach(t=>{h+=`<tr><td><b>${wlcM2T(t.tm)}</b></td><td>${esc(t.oid)}</td><td style="color:${WLC_PC[t.fp]||'#6b7280'}">${t.fp}</td><td style="color:${WLC_PC[t.tp]||'#6b7280'}">${t.tp==='Home'?'🏠':t.tp==='GLP B'?'🔀 GLP B':t.tp}</td><td>${t.pc}</td><td>${t.nc}</td><td style="font-size:.72rem">${t.nr}</td></tr>`});
-    h+='</tbody></table></div>';
-  }
-  h+='</div>';
-  document.getElementById('wlcBody').innerHTML=h;
-}
-function wlcRenderFlow(){
-  const cps=wlcGetCPS();
-  let h=`<div class="cd"><div class="rw" style="gap:10px;margin-bottom:10px">
-    <div class="fg"><span class="fl">Shift</span><select class="fs" onchange="wlcShift=this.value;WS.shift=this.value;wlcSaveS();wlcRenderFlow()"><option value="day"${wlcShift==='day'?' selected':''}>☀️ Day (06:00–16:45)</option><option value="night"${wlcShift==='night'?' selected':''}>🌙 Night (18:00–04:45)</option></select></div>
-    <div class="fg"><span class="fl">Extended (+1h)</span><select class="fs" onchange="WS.extended=this.value==='yes';wlcSaveS();wlcRenderFlow()"><option value="no"${!WS.extended?' selected':''}>No</option><option value="yes"${WS.extended?' selected':''}>Yes</option></select></div>
-  </div></div>`;
-  h+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">`;
-  cps.forEach((cp,ci)=>{
-    const d=wlcGetCum(cp);const k=cp.toString();const outs=WS.fout[k]||{};
-    h+=`<div class="cd"><h3 style="color:var(--nv)">⏰ ${wlcM2T(cp)}</h3>
-    <div style="font-size:.8rem"><b>${d.oc}</b> ops · <b>${wlcFH(d.th)}</b>h · <span style="color:var(--su)">D ${wlcFH(d.dh)}</span> · <span style="color:var(--am)">I ${wlcFH(d.ih)}</span></div>`;
-    WLC_PROCS.forEach(p=>{const pd=d.pr[p];const ov=outs[p]!==undefined?outs[p]:'';const uph=pd.d>0&&ov!==''?(parseFloat(ov)/pd.d):null;
-      h+=`<div style="margin-top:6px;padding:6px 8px;border-radius:6px;background:var(--sf);border:1px solid var(--ice)">
-      <div style="display:flex;justify-content:space-between;font-size:.75rem"><span style="color:${WLC_PC[p]};font-weight:600">${p}</span><span>${wlcFH(pd.t)}h (D:${wlcFH(pd.d)})</span></div>
-      <div style="display:flex;gap:6px;align-items:center;margin-top:4px"><span style="font-size:.65rem;color:var(--txl)">Output:</span><input type="number" class="fi" value="${ov}" min="0" style="width:70px;padding:3px 6px;font-size:.75rem" onchange="wlcUpdFO('${k}','${p}',this.value)">
-      ${uph!==null?'<span style="font-size:.7rem;color:var(--su)">UPH: '+uph.toFixed(1)+'</span>':''}</div></div>`;
-    });
-    h+='</div>';
-  });
-  h+='</div>';
-  document.getElementById('wlcBody').innerHTML=h;
-}
-function wlcGetCum(cp){
-  const d={th:0,dh:0,ih:0,pr:{},oc:0};WLC_PROCS.forEach(p=>{d.pr[p]={t:0,d:0,i:0}});const ao=new Set();
-  for(const op of WS.ops){const ivs=wlcGetIvs(op.id);for(const v of ivs){if(v.s>=cp)continue;const ee=Math.min(v.e,cp);const n=wlcNet(v.s,ee)/60;
-  if(n>0){ao.add(op.id);d.th+=n;if(v.cat==='Direct')d.dh+=n;else d.ih+=n;if(d.pr[v.pr]){d.pr[v.pr].t+=n;if(v.cat==='Direct')d.pr[v.pr].d+=n;else d.pr[v.pr].i+=n}}}}d.oc=ao.size;return d}
-function wlcUpdFO(k,p,v){if(!WS.fout[k])WS.fout[k]={};WS.fout[k][p]=v;wlcSaveS();wlcRenderFlow()}
-function wlcExpCSV(){let c='ID,Name,Start Process,Current Process,Category,Role,Total H,Direct H,Indirect H\n';WS.ops.forEach(o=>{const cs=wlcGetCur(o.id),h=wlcGetHrs(o.id);c+=`${o.id},"${o.nm||''}",${o.pr},${cs.pr},${cs.cat},${cs.rl},${h.total.toFixed(2)},${h.direct.toFixed(2)},${h.indirect.toFixed(2)}\n`});const b=new Blob([c],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='labor_control.csv';a.click();toast(t('data_exported'))}
-
+/* ===== SETTINGS ===== */
 function renderSettings(){
   setTitle(t('settings_title'),t('settings_sub'));
   const langs=[{c:'ru',n:'🇷🇺 Русский'},{c:'uk',n:'🇺🇦 Українська'},{c:'pl',n:'🇵🇱 Polski'},{c:'en',n:'🇬🇧 English'},{c:'es',n:'🇪🇸 Español'},{c:'zh',n:'🇨🇳 中文'}];
