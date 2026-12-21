@@ -37,7 +37,7 @@ body.dark .music-st{background:var(--sf);border-color:var(--ice)}
 body.dark .music-st.on{background:#1a1a3e;border-color:var(--nv)}
 body.dark body::before{background-image:none}
 html{font-size:15px}
-body{font-family:'DM Sans',system-ui,sans-serif;background:var(--sf);color:var(--tx);min-height:100vh;display:flex}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--sf);color:var(--tx);min-height:100vh;display:flex;flex-direction:column}
 
 /* ===== SIDEBAR ===== */
 .side{width:var(--side);background:var(--nvd);color:var(--wh);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;transition:transform .3s}
@@ -328,128 +328,343 @@ body.dark .home-stat{background:var(--wh);border-color:var(--ice)}
   .music-stations{grid-template-columns:1fr}
   :root{--side:280px}
 }
+
+/* ===== BENTO UI: TOPBAR ===== */
+.topbar{position:sticky;top:0;z-index:100;background:var(--nvd);color:#fff;display:flex;align-items:center;padding:0 16px;height:48px;box-shadow:var(--s2);font-family:'DM Sans',sans-serif}
+.topbar__left{display:flex;align-items:center;flex-shrink:0}
+.topbar__logo{display:flex;align-items:center;gap:8px;padding-right:16px;margin-right:4px;border-right:1px solid rgba(255,255,255,.1)}
+.topbar__logo-icon{width:30px;height:30px;background:var(--am);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.topbar__logo-icon svg{width:16px;height:16px;stroke:var(--nvd);fill:none;stroke-width:2}
+.topbar__logo-text{font-weight:700;font-size:.9rem}
+.topbar__tabs{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 8px}
+.topbar__tabs::-webkit-scrollbar{display:none}
+.topbar__right{display:flex;align-items:center;gap:12px;flex-shrink:0;margin-left:auto;padding-left:12px}
+
+/* ===== TABS ===== */
+.tab{display:flex;align-items:center;gap:6px;padding:6px 14px 6px 10px;border-radius:8px 8px 0 0;font-size:.78rem;font-weight:500;color:rgba(255,255,255,.55);cursor:pointer;transition:all .15s;white-space:nowrap;position:relative;max-width:180px;background:transparent;border:none;font-family:inherit}
+.tab:hover{background:rgba(255,255,255,.07);color:#fff}
+.tab.active{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.tab.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--am);border-radius:0 3px 3px 0}
+.tab__icon{display:flex;align-items:center}
+.tab__icon svg{width:14px;height:14px;opacity:.7}
+.tab.active .tab__icon svg{opacity:1}
+.tab__label{overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.tab__close{margin-left:4px;padding:2px;border-radius:4px;background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;display:flex;transition:all .15s;opacity:0}
+.tab:hover .tab__close{opacity:1}
+.tab__close:hover{background:rgba(255,255,255,.15);color:#fff}
+.tab__close svg{width:12px;height:12px}
+.tab.pinned .tab__close{display:none}
+.tab.pinned{padding-right:10px}
+.tab-add{width:28px;height:28px;border-radius:6px;background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.tab-add:hover{background:rgba(255,255,255,.1);color:#fff}
+.tab-add svg{width:16px;height:16px}
+
+/* ===== WORKSPACE + PANELS ===== */
+.workspace{flex:1;min-height:0;overflow:hidden}
+.tab-panel{display:none;height:calc(100vh - 48px);overflow-y:auto;padding:22px 28px 40px;max-width:960px;margin:0 auto;animation:fu .2s ease-out}
+.tab-panel.active{display:block}
+.tab-panel[data-page="home"]{max-width:1200px;padding:20px 24px}
+.tab-panel[data-page="prod"],.tab-panel[data-page="dash"],.tab-panel[data-page="crew"]{max-width:1300px}
+.tab-panel[data-page="labor"],.tab-panel[data-page="rollcall"]{max-width:none;padding:0;overflow:hidden}
+
+/* ===== TAB MENU (TOOL LAUNCHER) ===== */
+.tab-menu{display:none;position:fixed;top:48px;left:50%;transform:translateX(-50%);background:var(--wh);border:1px solid var(--ice);border-radius:var(--rd);box-shadow:var(--s3);padding:12px;z-index:200;width:480px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto}
+.tab-menu.open{display:block;animation:fu .2s ease-out}
+.tab-menu__section{font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--txl);padding:8px 10px 4px;margin-top:6px}
+.tab-menu__section:first-child{margin-top:0}
+.tab-menu__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
+.tab-menu__item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:all .15s;border:none;background:none;font-family:inherit;text-align:left;width:100%;color:var(--tx);font-size:.82rem}
+.tab-menu__item:hover{background:var(--ice)}
+.tab-menu__item svg{width:18px;height:18px;color:var(--nv);flex-shrink:0}
+
+/* ===== BENTO GRID ===== */
+.bento-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(80px,auto);gap:14px}
+.bento-widget{background:var(--wh);border:1px solid var(--ice);border-radius:var(--rd);box-shadow:var(--s1);padding:20px;overflow:hidden;animation:fu .3s ease-out;transition:box-shadow .2s}
+.bento-widget:hover{box-shadow:var(--s2)}
+.bento-widget--timer{grid-column:span 4;grid-row:span 2}
+.bento-widget--team{grid-column:span 4;grid-row:span 2}
+.bento-widget--plan{grid-column:span 4;grid-row:span 2}
+.bento-widget--quick{grid-column:span 8}
+.bento-widget--tasks{grid-column:span 4;grid-row:span 2}
+.bento-widget--b2b{grid-column:span 4}
+.bento-widget--notes{grid-column:span 4}
+.bento-widget--music{grid-column:span 4}
+.bento-widget__header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bento-widget__title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--sl);display:flex;align-items:center;gap:6px}
+.bento-widget__title svg{width:14px;height:14px;color:var(--nv)}
+.bento-widget__action{font-size:.68rem;color:var(--nv);cursor:pointer;font-weight:600;background:none;border:none;font-family:inherit}
+.bento-widget__action:hover{text-decoration:underline}
+
+/* Bento: shift timer */
+.bento-timer{text-align:center;padding:10px 0}
+.bento-timer__val{font-family:'JetBrains Mono',monospace;font-size:2.8rem;font-weight:700;color:var(--nvd);font-variant-numeric:tabular-nums}
+.bento-timer__label{font-size:.75rem;color:var(--txl);margin-top:4px}
+.bento-timer__sub{font-size:.72rem;color:var(--am);font-weight:600;margin-top:2px}
+
+/* Bento: team */
+.bento-team{text-align:center;padding:10px 0}
+.bento-team__total{font-size:2.8rem;font-weight:800;color:var(--nv)}
+.bento-team__breakdown{display:flex;justify-content:center;gap:16px;font-size:.75rem;color:var(--txl);margin-top:4px}
+.bento-team__item{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bento-team__item b{font-size:1rem;color:var(--tx)}
+
+/* Bento: plan donut */
+.bento-plan{text-align:center;padding:10px 0}
+.bento-plan__ring{width:100px;height:100px;border-radius:50%;margin:0 auto;background:conic-gradient(var(--su) calc(var(--pct) * 1%),var(--ice) 0%);display:flex;align-items:center;justify-content:center;position:relative}
+.bento-plan__ring::before{content:'';position:absolute;width:70px;height:70px;border-radius:50%;background:var(--wh)}
+.bento-plan__pct{position:relative;z-index:1;font-size:1.3rem;font-weight:800;color:var(--su)}
+.bento-plan__detail{font-size:.75rem;color:var(--txl);margin-top:8px}
+
+/* Bento: quick access */
+.quick-access{display:flex;gap:8px;flex-wrap:wrap}
+.quick-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;background:var(--ice);border:1px solid var(--ice);font-family:inherit;font-size:.78rem;font-weight:500;color:var(--nv);cursor:pointer;transition:all .15s}
+.quick-btn:hover{background:var(--nv);color:#fff;border-color:var(--nv)}
+.quick-btn svg{width:14px;height:14px}
+
+/* Bento: tasks mini */
+.bento-tasks__item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ice);font-size:.8rem}
+.bento-tasks__item:last-child{border-bottom:none}
+.bento-tasks__cb{width:16px;height:16px;border-radius:4px;border:2px solid var(--sl);cursor:pointer;flex-shrink:0;appearance:none;-webkit-appearance:none;transition:all .15s}
+.bento-tasks__cb:checked{background:var(--su);border-color:var(--su)}
+.bento-tasks__text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bento-tasks__text.done{text-decoration:line-through;opacity:.5}
+.bento-tasks__empty{color:var(--txl);font-size:.78rem;font-style:italic;padding:12px 0}
+.bento-tasks__add{display:flex;gap:6px;margin-top:8px}
+.bento-tasks__add input{flex:1;padding:6px 10px;border:1px solid var(--ice);border-radius:6px;font-family:inherit;font-size:.78rem;background:var(--sf)}
+.bento-tasks__add button{padding:6px 12px;border-radius:6px;background:var(--nv);color:#fff;border:none;font-weight:600;font-size:.75rem;cursor:pointer}
+
+/* ===== DARK MODE: BENTO ===== */
+body.dark .topbar{background:#12122a}
+body.dark .tab.active{background:rgba(255,255,255,.08)}
+body.dark .tab-menu{background:var(--wh);border-color:var(--ice)}
+body.dark .bento-widget{background:var(--wh);border-color:var(--ice)}
+body.dark .bento-timer__val{color:var(--tx)}
+body.dark .bento-team__total{color:var(--am)}
+body.dark .bento-plan__ring::before{background:var(--wh)}
+body.dark .quick-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:var(--tx)}
+body.dark .quick-btn:hover{background:var(--am);color:var(--nvd);border-color:var(--am)}
+body.dark .bento-tasks__add input{background:var(--sf);border-color:var(--ice);color:var(--tx)}
+body.dark .tab-menu__item{color:var(--tx)}
+body.dark .tab-menu__item:hover{background:var(--ice)}
+
+/* ===== RESPONSIVE: BENTO ===== */
+@media(max-width:768px){
+  .topbar{flex-wrap:wrap;height:auto;padding:8px 12px}
+  .topbar__tabs{order:3;width:100%;padding:4px 0 0}
+  .topbar__right{order:2}
+  .tab-panel{padding:14px;height:calc(100vh - 90px)}
+  .bento-grid{grid-template-columns:1fr}
+  .bento-widget{grid-column:span 1!important;grid-row:span 1!important}
+  .bento-timer__val{font-size:2rem}
+  .bento-team__total{font-size:2rem}
+  .tab-menu{width:calc(100vw - 16px);left:8px;transform:none}
+}
+@media(min-width:769px) and (max-width:1024px){
+  .bento-grid{grid-template-columns:repeat(8,1fr)}
+  .bento-widget--timer,.bento-widget--team,.bento-widget--plan{grid-column:span 4}
+  .bento-widget--quick{grid-column:span 8}
+  .bento-widget--tasks{grid-column:span 4}
+}
+
 </style>
 </head>
 <body>
 
-<!-- SIDEBAR -->
-<nav class="side" id="sidebar">
-  <div class="side__hdr">
-    <div class="side__logo">
-      <div class="side__logo-icon"><svg fill="none" viewBox="0 0 24 24" stroke="#1a237e" stroke-width="2.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
-      <div class="side__logo-text"><h2>GLP-C Toolkit</h2><p>Warehouse Operations</p></div>
+<!-- TOPBAR -->
+<header class="topbar" id="topbar">
+  <div class="topbar__left">
+    <div class="topbar__logo">
+      <div class="topbar__logo-icon"><svg fill="none" viewBox="0 0 24 24" stroke="#1a237e" stroke-width="2.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
+      <span class="topbar__logo-text">GLP-C</span>
     </div>
   </div>
-  <div class="side__nav">
-    <button class="nav-item on" data-page="home" onclick="go('home')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span data-t="nav_home">Главная</span></button>
-
-    <div class="side__section" data-section="analytics" onclick="toggleSection('analytics')" data-t="nav_analytics"><span data-t="nav_analytics">Аналитика</span><svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
-    <button class="nav-item" data-page="dash" onclick="go('dash')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span data-t="nav_dash">Дашборд</span></button>
-    <button class="nav-item" data-page="labor" onclick="go('labor')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-t="nav_labor">Labor Control</span></button>
-    <button class="nav-item" data-page="prod" onclick="go('prod')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg><span data-t="nav_prod">Продуктивность</span></button>
-    <button class="nav-item" data-page="rollcall" onclick="go('rollcall')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4"/><path d="M8.5 12.5l2 2 4-4.5"/></svg><span data-t="nav_rollcall">Roll Call</span></button>
-
-    <div class="side__section" data-section="tools" onclick="toggleSection('tools')" data-t="nav_tools"><span data-t="nav_tools">Инструменты</span><svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
-    <button class="nav-item" data-page="flow" onclick="go('flow')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span data-t="nav_flow">Flow Calculator</span></button>
-    <button class="nav-item" data-page="target" onclick="go('target')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg><span data-t="nav_target">Target Sort</span></button>
-    <button class="nav-item" data-page="dup" onclick="go('dup')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-t="nav_dup">Поиск дубликатов</span></button>
-    <button class="nav-item" data-page="boxes" onclick="go('boxes')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="22" height="12" rx="2"/><path d="M1 10h22"/><path d="M6 6v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg><span data-t="nav_boxes">Плохие боксы</span></button>
-    <button class="nav-item" data-page="delivery" onclick="go('delivery')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span data-t="nav_delivery">Трекер доставок</span></button>
-
-    <div class="side__section" data-section="team" onclick="toggleSection('team')" data-t="nav_team"><span data-t="nav_team">Команда</span><svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
-    <button class="nav-item" data-page="crew" onclick="go('crew')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg><span data-t="nav_crew">Состав команды</span></button>
-
-    <div class="side__section" data-section="utils" onclick="toggleSection('utils')" data-t="nav_utilities"><span data-t="nav_utilities">Утилиты</span><svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
-    <button class="nav-item" data-page="calc" onclick="go('calc')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="8" y1="18" x2="14" y2="18"/></svg><span data-t="nav_calc">Калькулятор</span></button>
-    <button class="nav-item" data-page="notes" onclick="go('notes')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span data-t="nav_notes">Заметки</span></button>
-    <button class="nav-item" data-page="timer" onclick="go('timer')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><line x1="12" y1="1" x2="12" y2="3"/></svg><span data-t="nav_timer">Таймер</span></button>
-    <button class="nav-item" data-page="qr" onclick="go('qr')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="4" height="4"/><line x1="22" y1="18" x2="22" y2="22"/><line x1="18" y1="22" x2="22" y2="22"/></svg><span data-t="nav_qr">QR Код</span></button>
-    <button class="nav-item" data-page="music" onclick="go('music')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span data-t="nav_music">Музыка</span></button>
-  </div>
-  <div style="padding:8px 10px;border-top:1px solid rgba(255,255,255,.08)">
-    <button class="nav-item" data-page="settings" onclick="go('settings')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-t="nav_settings">Настройки</span></button>
-  </div>
-  <div class="side__foot">GLP-C Warehouse © 2026</div>
-</nav>
-<div class="overlay" id="overlay" onclick="closeSide()"></div>
-
-<!-- MAIN -->
-<div class="main">
-  <div class="main__bar">
-    <div style="display:flex;align-items:center;gap:10px"><button class="burger" onclick="toggleSide()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><div><div class="breadcrumb" id="pageBreadcrumb"></div><h1 id="pageTitle">Главная</h1><p id="pageSub">Панель инструментов</p></div></div>
-    <div class="bar-right">
-      <div style="text-align:right"><div class="clock" id="clock">--:--:--</div><div class="clock__date" id="clockDate"></div></div>
-      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()"><svg id="themeIcon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="themeLbl">Ночь</span></button>
+  <div class="topbar__tabs" id="tabBar">
+    <div class="tab pinned active" data-tab-id="home" onclick="switchTab('home')">
+      <span class="tab__icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+      <span class="tab__label" data-t="nav_home">Главная</span>
     </div>
+    <button class="tab-add" id="tabAddBtn" onclick="showTabMenu()" title="Open tool">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
   </div>
-  <div class="main__content" id="content"></div>
-</div>
+  <div class="topbar__right">
+    <div style="text-align:right"><div class="clock" id="clock">--:--:--</div><div class="clock__date" id="clockDate"></div></div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()"><svg id="themeIcon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="themeLbl">Ночь</span></button>
+  </div>
+</header>
+
+<!-- WORKSPACE -->
+<main class="workspace" id="workspace">
+  <div class="tab-panel active" id="panel-home" data-page="home"></div>
+</main>
+
+<!-- TAB MENU -->
+<div class="tab-menu" id="tabMenu"></div>
+
 <div id="floatingPlayer"><span class="fp-name" id="fpName">—</span><button class="fp-btn" id="fpPlayBtn" onclick="toggleMusicPlay()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></button><input type="range" min="0" max="100" value="70" oninput="setMusicVol(this.value)"><button class="fp-btn" onclick="closeMusicPlayer()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
 <audio id="musicAudio" loop></audio>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ===== NAV ===== */
+/* ===== SVG ICON CONSTANTS ===== */
+const ICO={
+home:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+dash:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><line x1="2" y1="20" x2="22" y2="20"/></svg>',
+labor:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+prod:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>',
+rollcall:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4"/><path d="M8.5 12.5l2 2 4-4.5"/></svg>',
+target:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>',
+dup:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+boxes:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="22" height="12" rx="2"/><path d="M1 10h22"/><path d="M6 6v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>',
+delivery:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+crew:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg>',
+calc:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="8" y1="18" x2="14" y2="18"/></svg>',
+notes:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+timer:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/><line x1="12" y1="1" x2="12" y2="3"/></svg>',
+qr:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="4" height="4"/><line x1="22" y1="18" x2="22" y2="22"/><line x1="18" y1="22" x2="22" y2="22"/></svg>',
+music:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+settings:'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+};
+
+/* ===== TAB SYSTEM ===== */
+const TAB_REGISTRY={
+  home:{icon:ICO.home,labelKey:'nav_home',render:null,pinned:true},
+  dash:{icon:ICO.dash,labelKey:'nav_dash',render:null,wide:true},
+  labor:{icon:ICO.labor,labelKey:'nav_labor',render:null,nopad:true},
+  prod:{icon:ICO.prod,labelKey:'nav_prod',render:null,wide:true},
+  rollcall:{icon:ICO.rollcall,labelKey:'nav_rollcall',render:null,nopad:true},
+  target:{icon:ICO.target,labelKey:'nav_target',render:null},
+  dup:{icon:ICO.dup,labelKey:'nav_dup',render:null},
+  boxes:{icon:ICO.boxes,labelKey:'nav_boxes',render:null},
+  delivery:{icon:ICO.delivery,labelKey:'nav_delivery',render:null},
+  crew:{icon:ICO.crew,labelKey:'nav_crew',render:null,wide:true},
+  calc:{icon:ICO.calc,labelKey:'nav_calc',render:null},
+  notes:{icon:ICO.notes,labelKey:'nav_notes',render:null},
+  timer:{icon:ICO.timer,labelKey:'nav_timer',render:null},
+  qr:{icon:ICO.qr,labelKey:'nav_qr',render:null},
+  music:{icon:ICO.music,labelKey:'nav_music',render:null},
+  settings:{icon:ICO.settings,labelKey:'nav_settings',render:null}
+};
+
+let openTabs=['home'];
+let activeTab='home';
+const renderedPanels=new Set();
+
+/* Tab persistence */
+function loadTabState(){try{const d=localStorage.getItem('glpc_tabs');if(d){const s=JSON.parse(d);if(s.open&&s.open.length)openTabs=s.open.filter(id=>TAB_REGISTRY[id]);if(s.active&&TAB_REGISTRY[s.active])activeTab=s.active}}catch(e){}if(openTabs[0]!=='home')openTabs=['home',...openTabs.filter(t=>t!=='home')]}
+function saveTabState(){try{localStorage.setItem('glpc_tabs',JSON.stringify({open:openTabs,active:activeTab}))}catch(e){}}
+
+/* Content ID proxy — the key bridge for existing renderX() functions */
+function setContentTarget(pageId){
+  const old=document.getElementById('content');
+  if(old)old.removeAttribute('id');
+  const panel=document.getElementById('panel-'+pageId);
+  if(panel)panel.id='content';
+}
+
+/* Tab DOM creation */
+function createTabElement(pageId){
+  const reg=TAB_REGISTRY[pageId];if(!reg)return;
+  const tab=document.createElement('div');
+  tab.className='tab'+(reg.pinned?' pinned':'');
+  tab.dataset.tabId=pageId;
+  tab.onclick=function(e){if(!e.target.closest('.tab__close'))switchTab(pageId)};
+  tab.innerHTML='<span class="tab__icon">'+reg.icon+'</span>'+
+    '<span class="tab__label" data-t="'+reg.labelKey+'">'+t(reg.labelKey)+'</span>'+
+    (reg.pinned?'':'<button class="tab__close" onclick="closeTab(\''+pageId+'\')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>');
+  document.getElementById('tabBar').insertBefore(tab,document.getElementById('tabAddBtn'));
+}
+function createPanelElement(pageId){
+  const reg=TAB_REGISTRY[pageId];if(!reg)return;
+  const panel=document.createElement('div');
+  panel.className='tab-panel';
+  panel.id='panel-'+pageId;
+  panel.dataset.page=pageId;
+  if(reg.wide)panel.style.maxWidth='1300px';
+  if(reg.nopad){panel.style.maxWidth='none';panel.style.padding='0';panel.style.overflow='hidden'}
+  document.getElementById('workspace').appendChild(panel);
+}
+
+/* Core tab operations */
+function openTab(pageId){
+  if(!TAB_REGISTRY[pageId])return;
+  closeTabMenu();
+  if(!openTabs.includes(pageId)){
+    openTabs.push(pageId);
+    createTabElement(pageId);
+    createPanelElement(pageId);
+  }
+  switchTab(pageId);
+  saveTabState();
+}
+function switchTab(pageId){
+  if(!openTabs.includes(pageId))return;
+  activeTab=pageId;
+  curPage=pageId;
+  document.querySelectorAll('#tabBar .tab').forEach(function(t){t.classList.toggle('active',t.dataset.tabId===pageId)});
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+pageId)});
+  setContentTarget(pageId);
+  if(!renderedPanels.has(pageId)){
+    const reg=TAB_REGISTRY[pageId];
+    if(reg&&reg.render)reg.render();
+    renderedPanels.add(pageId);
+  }
+  const tabEl=document.querySelector('.tab[data-tab-id="'+pageId+'"]');
+  if(tabEl)tabEl.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
+  saveTabState();
+}
+function closeTab(pageId){
+  if(pageId==='home')return;
+  const idx=openTabs.indexOf(pageId);if(idx===-1)return;
+  const tabEl=document.querySelector('.tab[data-tab-id="'+pageId+'"]');if(tabEl)tabEl.remove();
+  const panelEl=document.getElementById('panel-'+pageId);if(panelEl)panelEl.remove();
+  openTabs.splice(idx,1);
+  renderedPanels.delete(pageId);
+  if(activeTab===pageId)switchTab(openTabs[Math.min(idx,openTabs.length-1)]||'home');
+  saveTabState();
+}
+
+/* Tab menu (tool launcher) */
+function showTabMenu(){buildTabMenu();document.getElementById('tabMenu').classList.toggle('open')}
+function closeTabMenu(){document.getElementById('tabMenu').classList.remove('open')}
+document.addEventListener('click',function(e){if(!e.target.closest('.tab-menu')&&!e.target.closest('.tab-add'))closeTabMenu()});
+
+const TAB_SECTIONS={
+  'nav_analytics':['dash','labor','prod','rollcall'],
+  'nav_tools':['target','dup','boxes','delivery'],
+  'nav_team':['crew'],
+  'nav_utilities':['calc','notes','timer','qr','music'],
+  'nav_settings_sec':['settings']
+};
+function buildTabMenu(){
+  let html='';
+  for(const sKey in TAB_SECTIONS){
+    html+='<div class="tab-menu__section">'+t(sKey)+'</div><div class="tab-menu__grid">';
+    TAB_SECTIONS[sKey].forEach(function(p){
+      const reg=TAB_REGISTRY[p];const isOpen=openTabs.includes(p);
+      html+='<button class="tab-menu__item" onclick="openTab(\''+p+'\')">'+
+        reg.icon+'<span>'+t(reg.labelKey)+'</span>'+
+        (isOpen?'<span style="margin-left:auto;color:var(--su)">●</span>':'')+
+        '</button>';
+    });
+    html+='</div>';
+  }
+  document.getElementById('tabMenu').innerHTML=html;
+}
+
+/* ===== NAV (BRIDGED TO TAB SYSTEM) ===== */
 let curPage='home';
-const BREADCRUMBS={home:'',dash:'nav_analytics',labor:'nav_analytics',prod:'nav_analytics',rollcall:'nav_analytics',flow:'nav_tools',target:'nav_tools',dup:'nav_tools',boxes:'nav_tools',delivery:'nav_tools',crew:'nav_team',calc:'nav_utilities',notes:'nav_utilities',timer:'nav_utilities',qr:'nav_utilities',music:'nav_utilities',settings:'nav_settings_sec'};
 
-function go(p){
-  curPage=p;
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('on'));
-  const navItem=document.querySelector('.nav-item[data-page="'+p+'"]');
-  if(navItem)navItem.classList.add('on');
-  closeSide();render();
-}
-function toggleSide(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('open')}
-function closeSide(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open')}
-function setTitle(title,sub){
-  document.getElementById('pageTitle').textContent=title;
-  document.getElementById('pageSub').textContent=sub;
-  const bc=document.getElementById('pageBreadcrumb');
-  const bcKey=BREADCRUMBS[curPage];
-  if(bc)bc.textContent=bcKey?t(bcKey):'';
-}
+function go(p){openTab(p)}
+
+function setTitle(title,sub){document.title=title+' — GLP-C'}
+
 function render(){
-  const mc=document.querySelector('.main__content');
-  if(curPage==='labor'||curPage==='rollcall'){mc.style.maxWidth='none';mc.style.padding='0';mc.style.overflow='hidden'}
-  else{mc.style.maxWidth=(curPage==='prod'||curPage==='dash'||curPage==='crew')?'1300px':'960px';mc.style.padding='';mc.style.overflow=''}
-  if(curPage==='home')renderHome();
-  else if(curPage==='flow')renderFlow();
-  else if(curPage==='dup')renderDup();
-  else if(curPage==='target')renderTarget();
-  else if(curPage==='prod')renderProd();
-  else if(curPage==='calc')renderCalc();
-  else if(curPage==='notes')renderNotes();
-  else if(curPage==='boxes')renderBoxes();
-  else if(curPage==='delivery')renderDelivery();
-  else if(curPage==='timer')renderTimer();
-  else if(curPage==='qr')renderQR();
-  else if(curPage==='music')renderMusic();
-  else if(curPage==='dash')renderDash();
-  else if(curPage==='labor')renderLabor();
-  else if(curPage==='crew')renderCrew();
-  else if(curPage==='settings')renderSettings();
-  else if(curPage==='rollcall')renderRollCall();
-}
-
-/* ===== COLLAPSIBLE SIDEBAR ===== */
-let sideCollapsed={};
-function loadSideCollapsed(){try{sideCollapsed=JSON.parse(localStorage.getItem('glpc_side_collapsed')||'{}')}catch(e){}}
-function saveSideCollapsed(){try{localStorage.setItem('glpc_side_collapsed',JSON.stringify(sideCollapsed))}catch(e){}}
-function toggleSection(sectionId){
-  sideCollapsed[sectionId]=!sideCollapsed[sectionId];
-  saveSideCollapsed();updateSidebarSections();
-}
-function updateSidebarSections(){
-  document.querySelectorAll('.side__section[data-section]').forEach(el=>{
-    const id=el.dataset.section;const collapsed=!!sideCollapsed[id];
-    el.classList.toggle('collapsed',collapsed);
-    let sibling=el.nextElementSibling;
-    while(sibling&&!sibling.classList.contains('side__section')&&sibling.tagName!=='DIV'){
-      if(sibling.classList.contains('nav-item'))sibling.style.display=collapsed?'none':'';
-      sibling=sibling.nextElementSibling;
-    }
-  });
+  renderedPanels.delete(activeTab);
+  setContentTarget(activeTab);
+  const reg=TAB_REGISTRY[activeTab];
+  if(reg&&reg.render)reg.render();
+  renderedPanels.add(activeTab);
 }
 
 /* ===== ROLL CALL PAGE ===== */
@@ -481,13 +696,181 @@ zh:['每个箱子归位，就是一次小胜利。','强者不是不跌倒，而
 };
 function getRandomQuote(){const q=QUOTES[curLang]||QUOTES.en;return q[Math.floor(Math.random()*q.length)]}
 
+/* ===== BENTO DASHBOARD ===== */
+let bentoTimerInterval=null;
+const DEFAULT_QUICK=['delivery','labor','prod','rollcall','notes','timer'];
+function loadQuickAccess(){try{const d=localStorage.getItem('glpc_quick_access');return d?JSON.parse(d):DEFAULT_QUICK}catch(e){return DEFAULT_QUICK}}
+
+function renderBentoDashboard(){
+  setTitle(t('home_title'),'');
+  loadTodos();
+  const hr=new Date().getHours();
+  const greet=hr<6?t('greet_night'):hr<12?t('greet_morning'):hr<18?t('greet_day'):t('greet_evening');
+  const todoLeft=todos.filter(td=>!td.done).length;
+  const todoDone=todos.filter(td=>td.done).length;
+  const pct=todos.length?Math.round(todoDone/todos.length*100):0;
+
+  /* Shift timer */
+  const now=new Date();const curMin=now.getHours()*60+now.getMinutes();
+  const isDay=curMin>=360&&curMin<1080;
+  const shiftEnd=isDay?1005:360;
+  let minsLeft=shiftEnd-curMin;if(minsLeft<0)minsLeft+=1440;
+  const hLeft=Math.floor(minsLeft/60),mLeft=minsLeft%60;
+
+  /* Next break/flow */
+  const flows=isDay?[525,570,645,765,900,1005]:[1245,1290,1365,1485,1620,360];
+  let nextFlow='';
+  for(let i=0;i<flows.length;i++){let diff=flows[i]-curMin;if(diff<0)diff+=1440;if(diff>0&&diff<480){const fh=Math.floor(diff/60),fm=diff%60;nextFlow=(fh?fh+'h ':'')+fm+'m';break}}
+
+  /* Crew count */
+  let crewCount=0;
+  try{const c=localStorage.getItem('glpc_crew');if(c){crewCount=JSON.parse(c).length}}catch(e){}
+
+  /* Quick access */
+  const quickIds=loadQuickAccess();
+  let quickHtml='';
+  quickIds.forEach(function(id){
+    const reg=TAB_REGISTRY[id];
+    if(reg)quickHtml+='<button class="quick-btn" onclick="go(\''+id+'\')">'+reg.icon+'<span>'+t(reg.labelKey)+'</span></button>';
+  });
+
+  /* Tasks */
+  let tasksHtml='';
+  const showTodos=todos.slice(0,6);
+  if(showTodos.length){
+    showTodos.forEach(function(td,i){
+      tasksHtml+='<div class="bento-tasks__item"><input type="checkbox" class="bento-tasks__cb"'+(td.done?' checked':'')+' onchange="toggleTodo('+i+');setTimeout(renderBentoDashboard,50)"><span class="bento-tasks__text'+(td.done?' done':'')+'">'+esc(td.text)+'</span></div>';
+    });
+  } else {
+    tasksHtml='<div class="bento-tasks__empty">'+t('no_tasks')+'</div>';
+  }
+
+  /* B2B status */
+  let b2bStatus='—';
+  try{const b=localStorage.getItem('glpc_b2b');if(b){const bd=JSON.parse(b);if(bd.step)b2bStatus=t('step')+' '+bd.step+'/8'}}catch(e){}
+
+  /* Notes preview */
+  let notePreview=t('no_notes_yet');
+  try{const n=localStorage.getItem('glpc_notes');if(n){const na=JSON.parse(n);if(na.length)notePreview=na[0].text.substring(0,80)+(na[0].text.length>80?'...':'')}}catch(e){}
+
+  document.getElementById('content').innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+    <div><div class="greeting" style="margin:0">${greet}, Mykhailo! 👋</div>
+    <div class="greeting-sub" style="margin:0;font-size:.82rem">${t('home_welcome')}</div></div>
+    <div style="font-size:.72rem;color:var(--txl);text-align:right"><div class="quote-card__text" style="max-width:320px;font-style:italic">${getRandomQuote()}</div></div>
+  </div>
+
+  <div class="bento-grid">
+    <!-- Shift Timer -->
+    <div class="bento-widget bento-widget--timer">
+      <div class="bento-widget__header">
+        <div class="bento-widget__title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/></svg>${t('shift_remaining')}</div>
+      </div>
+      <div class="bento-timer">
+        <div class="bento-timer__val" id="bentoTimer">${String(hLeft).padStart(2,'0')}:${String(mLeft).padStart(2,'0')}</div>
+        <div class="bento-timer__label">${isDay?t('day_shift'):t('night_shift')}</div>
+        ${nextFlow?'<div class="bento-timer__sub">'+t('next_flow')+': '+nextFlow+'</div>':''}
+      </div>
+    </div>
+
+    <!-- Team -->
+    <div class="bento-widget bento-widget--team">
+      <div class="bento-widget__header">
+        <div class="bento-widget__title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${t('on_shift')}</div>
+        <button class="bento-widget__action" onclick="go('crew')">${t('bento_open')} →</button>
+      </div>
+      <div class="bento-team">
+        <div class="bento-team__total">${crewCount}</div>
+        <div class="bento-team__breakdown">
+          <div class="bento-team__item"><b>${todoDone}</b><span>${t('tasks_done')}</span></div>
+          <div class="bento-team__item"><b>${todoLeft}</b><span>${t('remaining_lbl')}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan Completion -->
+    <div class="bento-widget bento-widget--plan">
+      <div class="bento-widget__header">
+        <div class="bento-widget__title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>${t('bento_plan')}</div>
+      </div>
+      <div class="bento-plan">
+        <div class="bento-plan__ring" style="--pct:${pct}">
+          <span class="bento-plan__pct">${pct}%</span>
+        </div>
+        <div class="bento-plan__detail">${todoDone} / ${todos.length} ${t('tasks_done')}</div>
+      </div>
+    </div>
+
+    <!-- Quick Access -->
+    <div class="bento-widget bento-widget--quick">
+      <div class="bento-widget__header">
+        <div class="bento-widget__title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>${t('bento_quick_access')}</div>
+      </div>
+      <div class="quick-access">${quickHtml}</div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="bento-widget bento-widget--tasks">
+      <div class="bento-widget__header">
+        <div class="bento-widget__title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>${t('tasks_title')}</div>
+      </div>
+      ${tasksHtml}
+      <div class="bento-tasks__add">
+        <input type="text" id="bentoTodoInput" placeholder="${t('new_task')}" onkeydown="if(event.key==='Enter'){addTodo();setTimeout(renderBentoDashboard,50)}">
+        <button onclick="addTodo();setTimeout(renderBentoDashboard,50)">+</button>
+      </div>
+    </div>
+
+    <!-- B2B Status -->
+    <div class="bento-widget bento-widget--b2b" onclick="go('delivery')" style="cursor:pointer">
+      <div class="bento-widget__header">
+        <div class="bento-widget__title">${ICO.delivery} B2B</div>
+        <span class="bento-widget__action">${t('bento_open')} →</span>
+      </div>
+      <div style="font-size:1.1rem;font-weight:700;color:var(--nv)">${b2bStatus}</div>
+      <div style="font-size:.72rem;color:var(--txl);margin-top:4px">${t('delivery_desc')}</div>
+    </div>
+
+    <!-- Notes Preview -->
+    <div class="bento-widget bento-widget--notes" onclick="go('notes')" style="cursor:pointer">
+      <div class="bento-widget__header">
+        <div class="bento-widget__title">${ICO.notes} ${t('nav_notes')}</div>
+        <span class="bento-widget__action">${t('bento_open')} →</span>
+      </div>
+      <div style="font-size:.82rem;color:var(--tx);line-height:1.5">${esc(notePreview)}</div>
+    </div>
+
+    <!-- Music -->
+    <div class="bento-widget bento-widget--music" onclick="go('music')" style="cursor:pointer">
+      <div class="bento-widget__header">
+        <div class="bento-widget__title">${ICO.music} ${t('nav_music')}</div>
+        <span class="bento-widget__action">${t('bento_open')} →</span>
+      </div>
+      <div style="font-size:.82rem;color:var(--tx)">${musicState.playing?'♫ Playing':'🔇 '+t('music_off')}</div>
+    </div>
+  </div>`;
+
+  /* Live timer update */
+  if(bentoTimerInterval)clearInterval(bentoTimerInterval);
+  bentoTimerInterval=setInterval(function(){
+    if(activeTab!=='home'){clearInterval(bentoTimerInterval);return}
+    const n=new Date(),cm=n.getHours()*60+n.getMinutes();
+    const dy=cm>=360&&cm<1080;
+    const se=dy?1005:360;
+    let ml=se-cm;if(ml<0)ml+=1440;
+    const h=Math.floor(ml/60),m=ml%60;
+    const el=document.getElementById('bentoTimer');
+    if(el)el.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  },30000);
+}
+
 function renderHome(){
   setTitle(t('home_title'),t('home_sub'));
   loadTodos();
   const hr=new Date().getHours();
   const greet=hr<6?t('greet_night'):hr<12?t('greet_morning'):hr<18?t('greet_day'):t('greet_evening');
-  const totalPpl=PR.reduce((s,p)=>s+(FC.hc[p]||0),0);
-  const logCount=FC.log.length;
+  const totalPpl=0;
+  const logCount=0;
   const todoLeft=todos.filter(td=>!td.done).length;
   const todoDone=todos.filter(td=>td.done).length;
 
@@ -542,7 +925,6 @@ function renderHome(){
 
   <div class="home-section">${t('nav_tools')}</div>
   <div class="home-grid">
-    <div class="home-card" onclick="go('flow')"><div class="home-card__icon" style="background:#e3f2fd"><svg fill="none" viewBox="0 0 24 24" stroke="#1565c0" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><h3>${t('nav_flow')}</h3><p>${t('flow_desc')}</p></div>
     <div class="home-card" onclick="go('target')"><div class="home-card__icon" style="background:#fce4ec"><svg fill="none" viewBox="0 0 24 24" stroke="#c62828" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg></div><h3>${t('nav_target')}</h3><p>${t('target_desc')}</p></div>
     <div class="home-card" onclick="go('dup')"><div class="home-card__icon" style="background:#fff3e0"><svg fill="none" viewBox="0 0 24 24" stroke="#e65100" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div><h3>${t('nav_dup')}</h3><p>${t('dup_desc')}</p></div>
     <div class="home-card" onclick="go('boxes')"><div class="home-card__icon" style="background:#efebe9"><svg fill="none" viewBox="0 0 24 24" stroke="#5d4037" stroke-width="2"><rect x="1" y="6" width="22" height="12" rx="2"/><path d="M1 10h22"/></svg></div><h3>${t('nav_boxes')}</h3><p>${t('boxes_desc')}</p></div>
@@ -563,14 +945,15 @@ function renderHome(){
     <div class="home-card" onclick="go('music')"><div class="home-card__icon" style="background:#fff8e1"><svg fill="none" viewBox="0 0 24 24" stroke="#f57f17" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>${t('nav_music')}</h3><p>${t('music_desc')}</p></div>
   </div>`;
 }
-function addTodo(){
-  const inp=document.getElementById('todoInput');
-  const text=(inp?.value||'').trim();
+function addTodo(val){
+  const inp=document.getElementById('todoInput')||document.getElementById('bentoTodoInput');
+  const text=(val||inp?.value||'').trim();
   if(!text)return;
   todos.push({text,done:false,id:Date.now()});
-  saveTodos();inp.value='';renderHome();
+  saveTodos();if(inp)inp.value='';
+  if(activeTab==='home')renderBentoDashboard();else renderHome();
 }
-function toggleTodo(i){if(todos[i])todos[i].done=!todos[i].done;saveTodos();renderHome()}
+function toggleTodo(i){if(todos[i])todos[i].done=!todos[i].done;saveTodos()}
 function delTodo(i){todos.splice(i,1);saveTodos();renderHome()}
 
 /* ===== DUPLICATE FINDER ===== */
@@ -621,128 +1004,7 @@ function copyDupAll(){
   navigator.clipboard.writeText(txt).then(()=>toast(t('copied'))).catch(()=>toast(t('error')));
 }
 
-/* ===== FLOW CALCULATOR ===== */
-const PR=['PA','WS PA','SORT','WS SORT','PICK','PICK WS','CONSOLIDATION','WS CONSOLIDATION','ABNORMAL','ABNORMAL IND','HOUSEKEEPING'];
-const SP=['HOME','Вне смены'];const ALL_L=[...PR,...SP];
-const LUNCH_S=345,LUNCH_E=390;
-const FLOWS=[{name:'Flow 1',norm:180},{name:'Flow 2',norm:345},{name:'Flow 3',norm:540},{name:'Конец смены',norm:645},{name:'+1 час',norm:705}];
-let FC={shift:'day',date:'',total:0,hc:{},log:[],logins:{}};
-PR.forEach(p=>{FC.hc[p]=0;FC.logins[p]=''});
-
-function normT(ts){if(!ts)return 0;const[h,m]=ts.split(':').map(Number);const mins=h*60+m;const ss=FC.shift==='day'?360:1080;let n=mins-ss;if(n<0)n+=1440;return n}
-function denormT(n){const ss=FC.shift==='day'?360:1080;let m=(ss+n)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-function workH(f,t){if(f>=t)return 0;let m=t-f;const os=Math.max(f,LUNCH_S),oe=Math.min(t,LUNCH_E);if(oe>os)m-=(oe-os);return Math.round(m/60*100)/100}
-function calcBd(){
-  const res=[];
-  PR.forEach(proc=>{
-    const evts=[{t:0,d:FC.hc[proc]||0}];
-    FC.log.forEach(e=>{const nt=normT(e.time);if(e.from===proc)evts.push({t:nt,d:-e.people});if(e.to===proc)evts.push({t:nt,d:e.people})});
-    evts.sort((a,b)=>a.t-b.t);
-    const row={proc,vals:[],sos:FC.hc[proc]||0};
-    FLOWS.forEach(f=>{let ph=0,hc=0,pt=0;evts.forEach(ev=>{if(ev.t<=f.norm){ph+=hc*workH(pt,Math.min(ev.t,f.norm));hc+=ev.d;pt=ev.t}});ph+=hc*workH(pt,f.norm);row.vals.push(Math.round(ph*100)/100)});
-    res.push(row);
-  });return res;
-}
-function curHC2(){const h={};PR.forEach(p=>h[p]=FC.hc[p]||0);FC.log.forEach(e=>{if(PR.includes(e.from))h[e.from]=Math.max(0,h[e.from]-e.people);if(PR.includes(e.to))h[e.to]=(h[e.to]||0)+e.people});return h}
-
-let fcTab=0;
-function renderFlow(){
-  setTitle(t('flow_title'),t('flow_sub'));
-  const el=document.getElementById('content');
-  el.innerHTML=`
-  <div class="ptabs">
-    <button class="ptab${fcTab===0?' on':''}" onclick="fcTab=0;renderFlow()">${t('shift_roster')}</button>
-    <button class="ptab${fcTab===1?' on':''}" onclick="fcTab=1;renderFlow()">${t('transitions_tab')}</button>
-    <button class="ptab${fcTab===2?' on':''}" onclick="fcTab=2;renderFlow()">Flow Board</button>
-  </div>
-  <div id="fcBody"></div>`;
-  if(fcTab===0)renderFC0();else if(fcTab===1)renderFC1();else renderFC2();
-}
-function renderFC0(){
-  const sh=FC.shift==='day';
-  document.getElementById('fcBody').innerHTML=`
-  <div class="cd"><h3><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>${t('shift_params')}</h3>
-  <div class="rw">
-    <div class="fg"><span class="fl">${t('date')}</span><input type="date" class="fi" value="${FC.date}" onchange="FC.date=this.value;saveFC()"></div>
-    <div class="fg"><span class="fl">${t('shift')}</span><select class="fs" onchange="FC.shift=this.value;renderFlow();saveFC()"><option value="day"${sh?' selected':''}>${t('day_shift')}</option><option value="night"${!sh?' selected':''}>${t('night_shift')}</option></select></div>
-    <div class="fg"><span class="fl">${t('total_people')}</span><input type="number" class="fi" min="0" value="${FC.total}" onchange="FC.total=+this.value;saveFC()"></div>
-  </div>
-  <div style="margin-top:8px;font-size:.74rem;color:var(--txl)"><b>${t('lunch')}:</b> ${sh?'11:45–12:30':'23:45–00:30'} &nbsp;|&nbsp; <b>Flow:</b> ${sh?'09:00 / 11:45 / 15:00 / 16:45 / 17:45':'21:00 / 23:45 / 03:00 / 04:45 / 05:45'}</div></div>
-  <div class="cd"><h3><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${t('roster')}</h3>
-  <div id="fcRoster"></div><div id="fcTot" style="margin-top:10px"></div></div>`;
-  renderFCRoster();
-}
-function renderFCRoster(){
-  const g=document.getElementById('fcRoster');let h='';
-  PR.forEach(p=>{const v=FC.hc[p]||0;
-    h+=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:5px;flex-wrap:wrap">
-      <div style="min-width:148px;font-size:.77rem;font-weight:600;color:${v>0?'var(--nv)':'var(--txl)'}">${esc(p)}</div>
-      <input type="number" class="fi" min="0" value="${v}" style="width:60px;padding:5px 7px;text-align:center;font-weight:700;color:var(--nv)" onchange="FC.hc['${p}']=+this.value;renderFCRoster();saveFC()">
-      <input type="text" class="fi" placeholder="${t('logins')}" style="flex:1;min-width:140px;padding:5px 7px;font-size:.76rem" value="${esc(FC.logins[p]||'')}" onchange="FC.logins['${p}']=this.value;saveFC()">
-    </div>`});
-  g.innerHTML=h;
-  const tot=PR.reduce((s,p)=>s+(FC.hc[p]||0),0),diff=FC.total-tot;
-  document.getElementById('fcTot').innerHTML=`<div style="display:flex;gap:14px;align-items:center;padding:9px 12px;background:${diff===0?'var(--sub)':'#fff3e0'};border-radius:8px;font-size:.8rem"><b>${t('distributed')}:</b> ${tot} ${t('of')} ${FC.total} ${diff!==0?`<span style="color:${diff>0?'#e65100':'var(--dg)'};font-weight:600">${diff>0?t('remaining')+': '+diff:t('excess')+': '+Math.abs(diff)}</span>`:'<span style="color:var(--su)">✓</span>'}</div>`;
-}
-function renderFC1(){
-  document.getElementById('fcBody').innerHTML=`
-  <div class="cd"><h3><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${t('cur_dist')}</h3><div class="hcg" id="hcN"></div></div>
-  <div class="cd"><h3><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>${t('add_transition')}</h3>
-  <div class="rw">
-    <div class="fg"><span class="fl">${t('time')}</span><input type="time" class="fi mn" id="trT"></div>
-    <div class="fg"><span class="fl">${t('people')}</span><input type="number" class="fi" id="trN" min="1" value="1" style="text-align:center"></div>
-    <div class="fg"><span class="fl">${t('from')}</span><select class="fs" id="trF">${ALL_L.map(p=>'<option>'+p+'</option>').join('')}</select></div>
-    <div class="fg"><span class="fl">${t('to')}</span><select class="fs" id="trTo">${ALL_L.map(p=>'<option'+(p==='PA'?' selected':'')+'>'+p+'</option>').join('')}</select></div>
-  </div>
-  <div class="rw" style="margin-top:8px"><div class="fg" style="flex:1"><span class="fl">${t('comment')}</span><input type="text" class="fi" id="trC" placeholder="${t('optional')}"></div></div>
-  <div class="acts"><button class="btn bp" onclick="addFCTr()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>${t('add')}</button><button class="btn bg" onclick="setFCNow()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${t('now')}</button></div></div>
-  <div class="cd"><h3 style="display:flex;justify-content:space-between"><span style="display:flex;align-items:center;gap:7px"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${t('log')}</span><span style="display:flex;gap:5px"><button class="btn bs bsm" onclick="copyFCLog()">${t('copy')}</button><button class="btn bd bsm" onclick="clearFCLog()">${t('clear')}</button></span></h3><div class="sm" id="fcSm"></div><div class="tw" id="fcLog"></div></div>`;
-  setFCNow();renderFCHC();renderFCLogT();
-}
-function setFCNow(){const n=new Date(),h=String(n.getHours()).padStart(2,'0'),m=String(Math.round(n.getMinutes()/5)*5%60).padStart(2,'0');const el=document.getElementById('trT');if(el)el.value=h+':'+m}
-function addFCTr(){
-  const time=document.getElementById('trT').value,from=document.getElementById('trF').value,to=document.getElementById('trTo').value,people=parseInt(document.getElementById('trN').value)||0,comment=document.getElementById('trC').value.trim();
-  if(!time){toast(t('enter_time'));return}if(from===to){toast(t('same_dir'));return}if(people<1){toast(t('enter_people'));return}
-  FC.log.push({time,from,to,people,comment,id:Date.now()});FC.log.sort((a,b)=>a.time.localeCompare(b.time));
-  document.getElementById('trC').value='';document.getElementById('trN').value='1';setFCNow();renderFCHC();renderFCLogT();saveFC();toast(t('added'));
-}
-function delFCTr(id){FC.log=FC.log.filter(e=>e.id!==id);renderFCHC();renderFCLogT();saveFC();toast(t('deleted'))}
-function renderFCHC(){const g=document.getElementById('hcN');if(!g)return;const h=curHC2();let htm='';PR.forEach(p=>{const v=h[p]||0;htm+=`<div class="hci${v>0?' on':''}"><span class="hci__n">${esc(p)}</span><span class="hci__v"${v===0?' style="opacity:.35"':''}>${v}</span></div>`});const tot=PR.reduce((s,p)=>s+(h[p]||0),0);htm+=`<div class="hci tot"><span class="hci__n">${t('total')}</span><span class="hci__v">${tot}</span></div>`;g.innerHTML=htm}
-function renderFCLogT(){
-  const tb=document.getElementById('fcLog'),sm=document.getElementById('fcSm');if(!tb)return;
-  if(!FC.log.length){tb.innerHTML='<div class="emp">'+t('no_records')+'</div>';sm.innerHTML='';return}
-  const totM=FC.log.reduce((s,e)=>s+e.people,0),hm=FC.log.filter(e=>e.to==='HOME').reduce((s,e)=>s+e.people,0),ar=FC.log.filter(e=>e.from==='Вне смены').reduce((s,e)=>s+e.people,0);
-  sm.innerHTML=`<div class="smi"><span>${FC.log.length}</span><span>${t('records')}</span></div><div class="smi"><span>${totM}</span><span>${t('movements')}</span></div><div class="smi"><span style="color:var(--su)">${ar}</span><span>${t('arrived')}</span></div><div class="smi"><span style="color:var(--dg)">${hm}</span><span>${t('left')}</span></div>`;
-  let h=`<table class="t"><thead><tr><th>№</th><th>${t('time')}</th><th>${t('from')}</th><th>${t('to')}</th><th>${t('people')}</th><th>${t('hours')}</th><th>${t('comment')}</th><th></th></tr></thead><tbody>`;
-  FC.log.forEach((e,i)=>{const wh=workH(0,normT(e.time));h+=`<tr><td style="color:var(--txl);font-size:.68rem">${i+1}</td><td class="mn">${esc(e.time)}</td><td><span class="tg ${e.from==='HOME'?'tg-o':'tg-r'}">${esc(e.from)}</span></td><td><span class="tg ${e.to==='HOME'?'tg-o':'tg-g'}">${esc(e.to)}</span></td><td style="font-weight:600;text-align:center">${e.people}</td><td class="mn" style="text-align:center">${wh.toFixed(2)}</td><td style="color:var(--txl);font-size:.74rem">${esc(e.comment||'—')}</td><td><button class="db" onclick="delFCTr(${e.id})"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td></tr>`});
-  h+='</tbody></table>';tb.innerHTML=h;
-}
-function copyFCLog(){if(!FC.log.length){toast(t('empty_log'));return}let tx=t('time')+'\t'+t('from')+'\t'+t('to')+'\t'+t('people')+'\t'+t('hours')+'\t'+t('comment')+'\n';FC.log.forEach(e=>{tx+=e.time+'\t'+e.from+'\t'+e.to+'\t'+e.people+'\t'+workH(0,normT(e.time)).toFixed(2)+'\t'+(e.comment||'')+'\n'});navigator.clipboard.writeText(tx).then(()=>toast(t('copied'))).catch(()=>toast(t('error')))}
-function clearFCLog(){if(!FC.log.length)return;if(!confirm(t('confirm_clear_log')))return;FC.log=[];renderFCHC();renderFCLogT();saveFC();toast(t('cleared'))}
-
-function renderFC2(){
-  const bd=calcBd();const fN=FLOWS.map(f=>denormT(f.norm));
-  let h=`<div class="cd"><h3><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>${t('hours_cum')}</h3>
-  <p style="font-size:.74rem;color:var(--txl);margin-bottom:10px">${t('multipliers')}: <b>×3, ×5.75, ×8.25, ×10, ×11</b>. ${t('lunch_excluded')}.</p>
-  <div class="tw"><table class="fb"><thead><tr><th>${t('process')}</th><th>${t('start')}</th>`;
-  FLOWS.forEach((f,i)=>{h+=`<th>${f.name}<br><span style="font-weight:400;opacity:.7">${fN[i]}</span></th>`});
-  h+='</tr></thead><tbody>';
-  const tots=[0,0,0,0,0];let tSOS=0;
-  bd.forEach(r=>{h+=`<tr><td>${esc(r.proc)}</td><td style="font-weight:600">${r.sos}</td>`;r.vals.forEach((v,i)=>{tots[i]+=v;h+=`<td>${v.toFixed(2)}</td>`});tSOS+=r.sos;h+='</tr>'});
-  h+=`<tr class="rT"><td>${t('total_row')}</td><td>${tSOS}</td>`;tots.forEach(v=>{h+=`<td>${v.toFixed(2)}</td>`});
-  h+='</tr></tbody></table></div></div>';
-  h+=`<div class="cd"><h3><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${t('people_at_flow')}</h3><div class="tw"><table class="fb"><thead><tr><th>${t('process')}</th><th>${t('start')}</th>`;
-  FLOWS.forEach((f,i)=>{h+=`<th>${f.name}<br><span style="font-weight:400;opacity:.7">${fN[i]}</span></th>`});
-  h+='</tr></thead><tbody>';
-  const sTots=[0,0,0,0,0];let sSOS=0;
-  bd.forEach(r=>{h+=`<tr><td>${esc(r.proc)}</td><td style="font-weight:600">${r.sos}</td>`;sSOS+=r.sos;FLOWS.forEach((f,fi)=>{let hc=r.sos;FC.log.forEach(e=>{const nt=normT(e.time);if(nt<=f.norm){if(e.from===r.proc)hc-=e.people;if(e.to===r.proc)hc+=e.people}});hc=Math.max(0,hc);sTots[fi]+=hc;h+=`<td>${hc}</td>`});h+='</tr>'});
-  h+=`<tr class="rT"><td>${t('total_row')}</td><td>${sSOS}</td>`;sTots.forEach(v=>{h+=`<td>${v}</td>`});
-  h+='</tr></tbody></table></div></div>';
-  h+=`<div class="acts"><button class="btn bs" onclick="copyBd()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>${t('copy_table')}</button></div>`;
-  document.getElementById('fcBody').innerHTML=h;
-}
-function copyBd(){const bd=calcBd();let tx=t('process')+'\t'+t('start')+'\t'+FLOWS.map(f=>f.name).join('\t')+'\n';const tots=[0,0,0,0,0];bd.forEach(r=>{tx+=r.proc+'\t'+r.sos;r.vals.forEach((v,i)=>{tots[i]+=v;tx+='\t'+v.toFixed(2)});tx+='\n'});tx+=t('total_row')+'\t'+bd.reduce((s,r)=>s+r.sos,0);tots.forEach(v=>tx+='\t'+v.toFixed(2));navigator.clipboard.writeText(tx).then(()=>toast(t('copied'))).catch(()=>toast(t('error')))}
-
+/* ===== TARGET SORT (was after Flow Calculator — removed) ===== */
 /* ===== TARGET SORT ===== */
 const TS_HEADERS=['Putaway Order No.','Putaway Type','Putaway Status','Callback Status','PUTAWAY_CONTAINER_DETAIL_EXPORT.field.customerCode','Material No.','Material Name','Quantity','Container Slot','Storage Area','Inbound Order No.','Putaway Location','Blocked Status','Created On','Created By','Updated On','Updated By','frozen','截止日期','生产日期','Is vmi'];
 const TS_QTY_COL=7; // Quantity (index 7)
@@ -2328,7 +2590,7 @@ ru:{
   home_title:'Главная',home_sub:'Панель инструментов GLP-C',
   greet_morning:'Доброе утро',greet_day:'Добрый день',greet_evening:'Добрый вечер',greet_night:'Доброй ночи',
   on_shift:'На смене',transitions:'Переходов',tasks_left:'Задач осталось',all_done:'Все задачи выполнены ✓',tasks_done:'Задач выполнено',shift_remaining:'До конца смены',home_welcome:'Ваш центр управления складскими операциями',
-  nav_analytics:'Аналитика и отчёты',nav_team:'Команда',nav_utilities:'Утилиты',nav_dc2:'DC2 Pick Reports',dc2_desc:'Аналитика пикинга и консолидации DC2.',labor_desc:'Контроль трудозатрат на складе.',qr_desc:'Генерация QR кода для ссылок.',crew_desc:'Классификация новичков и ветеранов.',nav_rollcall:'Roll Call',rollcall_desc:'Формирование Roll Call для начала/конца смены.',
+  nav_analytics:'Аналитика и отчёты',nav_team:'Команда',nav_utilities:'Утилиты',nav_dc2:'DC2 Pick Reports',dc2_desc:'Аналитика пикинга и консолидации DC2.',labor_desc:'Контроль трудозатрат на складе.',qr_desc:'Генерация QR кода для ссылок.',crew_desc:'Классификация новичков и ветеранов.',nav_rollcall:'Roll Call',rollcall_desc:'Формирование Roll Call для начала/конца смены.',bento_plan:'План смены',bento_quick_access:'Быстрый доступ',bento_open:'Открыть',next_flow:'Ближайший Flow',remaining_lbl:'Осталось',no_notes_yet:'Нет заметок',music_off:'Выключена',step:'Шаг',
   tasks_title:'Задачи на смену',no_tasks:'Нет задач. Добавьте первую.',new_task:'Новая задача...',add:'Добавить',
   flow_title:'Flow Calculator',flow_sub:'Автоматический расчёт часовки',
   shift_params:'Параметры смены',date:'Дата',shift:'Смена',day_shift:'День (06:00–16:45)',night_shift:'Ночь (18:00–04:45)',total_people:'Всего людей',lunch:'Обед',
@@ -2364,7 +2626,7 @@ uk:{
   home_title:'Головна',home_sub:'Панель інструментів GLP-C',
   greet_morning:'Доброго ранку',greet_day:'Добрий день',greet_evening:'Добрий вечір',greet_night:'Доброї ночі',
   on_shift:'На зміні',transitions:'Переходів',tasks_left:'Завдань залишилось',all_done:'Усі завдання виконані ✓',tasks_done:'Завдань виконано',shift_remaining:'До кінця зміни',home_welcome:'Ваш центр управління складськими операціями',
-  nav_analytics:'Аналітика та звіти',nav_team:'Команда',nav_utilities:'Утиліти',nav_dc2:'DC2 Pick Reports',dc2_desc:'Аналітика пікінгу та консолідації DC2.',labor_desc:'Контроль трудовитрат на складі.',qr_desc:'Генерація QR коду для посилань.',crew_desc:'Класифікація новачків та ветеранів.',nav_rollcall:'Roll Call',rollcall_desc:'Формування Roll Call для початку/кінця зміни.',
+  nav_analytics:'Аналітика та звіти',nav_team:'Команда',nav_utilities:'Утиліти',nav_dc2:'DC2 Pick Reports',dc2_desc:'Аналітика пікінгу та консолідації DC2.',labor_desc:'Контроль трудовитрат на складі.',qr_desc:'Генерація QR коду для посилань.',crew_desc:'Класифікація новачків та ветеранів.',nav_rollcall:'Roll Call',rollcall_desc:'Формування Roll Call для початку/кінця зміни.',bento_plan:'План зміни',bento_quick_access:'Швидкий доступ',bento_open:'Відкрити',next_flow:'Найближчий Flow',remaining_lbl:'Залишилось',no_notes_yet:'Немає нотаток',music_off:'Вимкнена',step:'Крок',
   tasks_title:'Завдання на зміну',no_tasks:'Немає завдань. Додайте перше.',new_task:'Нове завдання...',add:'Додати',
   flow_title:'Flow Calculator',flow_sub:'Автоматичний розрахунок годинки',
   shift_params:'Параметри зміни',date:'Дата',shift:'Зміна',day_shift:'День (06:00–16:45)',night_shift:'Ніч (18:00–04:45)',total_people:'Всього людей',lunch:'Обід',
@@ -2400,7 +2662,7 @@ pl:{
   home_title:'Strona główna',home_sub:'Panel narzędzi GLP-C',
   greet_morning:'Dzień dobry',greet_day:'Dzień dobry',greet_evening:'Dobry wieczór',greet_night:'Dobrej nocy',
   on_shift:'Na zmianie',transitions:'Przejść',tasks_left:'Zadań pozostało',all_done:'Wszystkie zadania wykonane ✓',tasks_done:'Zadań wykonano',shift_remaining:'Do końca zmiany',home_welcome:'Twoje centrum zarządzania operacjami magazynowymi',
-  nav_analytics:'Analityka i raporty',nav_team:'Zespół',nav_utilities:'Narzędzia dodatkowe',nav_dc2:'DC2 Pick Reports',dc2_desc:'Analityka pickingu i konsolidacji DC2.',labor_desc:'Kontrola kosztów pracy w magazynie.',qr_desc:'Generowanie kodów QR dla linków.',crew_desc:'Klasyfikacja nowych i doświadczonych.',nav_rollcall:'Roll Call',rollcall_desc:'Generowanie Roll Call na początek/koniec zmiany.',
+  nav_analytics:'Analityka i raporty',nav_team:'Zespół',nav_utilities:'Narzędzia dodatkowe',nav_dc2:'DC2 Pick Reports',dc2_desc:'Analityka pickingu i konsolidacji DC2.',labor_desc:'Kontrola kosztów pracy w magazynie.',qr_desc:'Generowanie kodów QR dla linków.',crew_desc:'Klasyfikacja nowych i doświadczonych.',nav_rollcall:'Roll Call',rollcall_desc:'Generowanie Roll Call na początek/koniec zmiany.',bento_plan:'Plan zmiany',bento_quick_access:'Szybki dostęp',bento_open:'Otwórz',next_flow:'Najbliższy Flow',remaining_lbl:'Pozostało',no_notes_yet:'Brak notatek',music_off:'Wyłączona',step:'Krok',
   tasks_title:'Zadania na zmianę',no_tasks:'Brak zadań. Dodaj pierwsze.',new_task:'Nowe zadanie...',add:'Dodaj',
   flow_title:'Flow Calculator',flow_sub:'Automatyczne obliczanie godzin',
   shift_params:'Parametry zmiany',date:'Data',shift:'Zmiana',day_shift:'Dzień (06:00–16:45)',night_shift:'Noc (18:00–04:45)',total_people:'Łącznie osób',lunch:'Obiad',
@@ -2436,7 +2698,7 @@ en:{
   home_title:'Home',home_sub:'GLP-C Dashboard',
   greet_morning:'Good morning',greet_day:'Good afternoon',greet_evening:'Good evening',greet_night:'Good night',
   on_shift:'On shift',transitions:'Transitions',tasks_left:'Tasks remaining',all_done:'All tasks done ✓',tasks_done:'Tasks done',shift_remaining:'Shift remaining',home_welcome:'Your warehouse operations command center',
-  nav_analytics:'Analytics & Reports',nav_team:'Team',nav_utilities:'Utilities',nav_dc2:'DC2 Pick Reports',dc2_desc:'DC2 picking & consolidation analytics.',labor_desc:'Warehouse labor cost control.',qr_desc:'Generate QR codes for links.',crew_desc:'Classify new hires and veterans.',nav_rollcall:'Roll Call',rollcall_desc:'Generate start/end shift roll call.',
+  nav_analytics:'Analytics & Reports',nav_team:'Team',nav_utilities:'Utilities',nav_dc2:'DC2 Pick Reports',dc2_desc:'DC2 picking & consolidation analytics.',labor_desc:'Warehouse labor cost control.',qr_desc:'Generate QR codes for links.',crew_desc:'Classify new hires and veterans.',nav_rollcall:'Roll Call',rollcall_desc:'Generate start/end shift roll call.',bento_plan:'Shift plan',bento_quick_access:'Quick access',bento_open:'Open',next_flow:'Next Flow',remaining_lbl:'Remaining',no_notes_yet:'No notes yet',music_off:'Off',step:'Step',
   tasks_title:'Shift Tasks',no_tasks:'No tasks. Add the first one.',new_task:'New task...',add:'Add',
   flow_title:'Flow Calculator',flow_sub:'Automatic hour calculation',
   shift_params:'Shift Parameters',date:'Date',shift:'Shift',day_shift:'Day (06:00–16:45)',night_shift:'Night (18:00–04:45)',total_people:'Total people',lunch:'Lunch',
@@ -2472,7 +2734,7 @@ es:{
   home_title:'Inicio',home_sub:'Panel de herramientas GLP-C',
   greet_morning:'Buenos días',greet_day:'Buenas tardes',greet_evening:'Buenas tardes',greet_night:'Buenas noches',
   on_shift:'En turno',transitions:'Transiciones',tasks_left:'Tareas restantes',all_done:'Todas las tareas completadas ✓',tasks_done:'Tareas completadas',shift_remaining:'Tiempo restante',home_welcome:'Tu centro de operaciones de almacén',
-  nav_analytics:'Analítica e informes',nav_team:'Equipo',nav_utilities:'Utilidades',nav_dc2:'DC2 Pick Reports',dc2_desc:'Analítica de picking y consolidación DC2.',labor_desc:'Control de costes laborales del almacén.',qr_desc:'Generar códigos QR para enlaces.',crew_desc:'Clasificación de nuevos y veteranos.',nav_rollcall:'Roll Call',rollcall_desc:'Generar roll call de inicio/fin de turno.',
+  nav_analytics:'Analítica e informes',nav_team:'Equipo',nav_utilities:'Utilidades',nav_dc2:'DC2 Pick Reports',dc2_desc:'Analítica de picking y consolidación DC2.',labor_desc:'Control de costes laborales del almacén.',qr_desc:'Generar códigos QR para enlaces.',crew_desc:'Clasificación de nuevos y veteranos.',nav_rollcall:'Roll Call',rollcall_desc:'Generar roll call de inicio/fin de turno.',bento_plan:'Plan de turno',bento_quick_access:'Acceso rápido',bento_open:'Abrir',next_flow:'Próximo Flow',remaining_lbl:'Restante',no_notes_yet:'Sin notas',music_off:'Apagada',step:'Paso',
   tasks_title:'Tareas del turno',no_tasks:'Sin tareas. Añade la primera.',new_task:'Nueva tarea...',add:'Añadir',
   flow_title:'Flow Calculator',flow_sub:'Cálculo automático de horas',shift_params:'Parámetros del turno',date:'Fecha',shift:'Turno',day_shift:'Día (06:00–16:45)',night_shift:'Noche (18:00–04:45)',total_people:'Total personas',lunch:'Almuerzo',
   roster:'Distribución inicial',logins:'Logins',distributed:'Asignados',of:'de',remaining:'Restantes',excess:'Exceso',
@@ -2507,7 +2769,7 @@ zh:{
   home_title:'首页',home_sub:'GLP-C工具面板',
   greet_morning:'早上好',greet_day:'下午好',greet_evening:'晚上好',greet_night:'晚安',
   on_shift:'在岗',transitions:'转移次数',tasks_left:'剩余任务',all_done:'所有任务已完成 ✓',tasks_done:'已完成任务',shift_remaining:'班次剩余时间',home_welcome:'您的仓库运营管理中心',
-  nav_analytics:'分析与报表',nav_team:'团队',nav_utilities:'实用工具',nav_dc2:'DC2 Pick Reports',dc2_desc:'DC2拣货与合并分析。',labor_desc:'仓库劳动力成本控制。',qr_desc:'生成链接二维码。',crew_desc:'新人与老员工分类。',nav_rollcall:'Roll Call',rollcall_desc:'生成班次开始/结束的Roll Call。',
+  nav_analytics:'分析与报表',nav_team:'团队',nav_utilities:'实用工具',nav_dc2:'DC2 Pick Reports',dc2_desc:'DC2拣货与合并分析。',labor_desc:'仓库劳动力成本控制。',qr_desc:'生成链接二维码。',crew_desc:'新人与老员工分类。',nav_rollcall:'Roll Call',rollcall_desc:'生成班次开始/结束的Roll Call。',bento_plan:'班次计划',bento_quick_access:'快速访问',bento_open:'打开',next_flow:'下一个Flow',remaining_lbl:'剩余',no_notes_yet:'暂无备注',music_off:'已关闭',step:'步骤',
   tasks_title:'班次任务',no_tasks:'暂无任务，添加第一个。',new_task:'新任务...',add:'添加',
   flow_title:'Flow计算器',flow_sub:'自动工时计算',
   shift_params:'班次参数',date:'日期',shift:'班次',day_shift:'白班 (06:00–16:45)',night_shift:'夜班 (18:00–04:45)',total_people:'总人数',lunch:'午餐',
@@ -2541,19 +2803,12 @@ zh:{
 };
 function t(k){return (L[curLang]||L.ru)[k]||(L.ru)[k]||k}
 function loadLang(){try{const l=localStorage.getItem('glpc_lang');if(l&&L[l])curLang=l}catch(e){}}
-function setLang(l){curLang=l;try{localStorage.setItem('glpc_lang',l)}catch(e){}updateSidebarLang();render();toast(t('lang_saved'))}
-function updateSidebarLang(){
-  document.querySelectorAll('[data-t]').forEach(el=>{
-    if(el.classList.contains('side__section')){
-      const span=el.querySelector('span[data-t]');
-      if(span)span.textContent=t(span.dataset.t);
-    } else {
-      el.textContent=t(el.dataset.t);
-    }
-  });
+function setLang(l){curLang=l;try{localStorage.setItem('glpc_lang',l)}catch(e){}updateUILang();render();toast(t('lang_saved'))}
+function updateUILang(){
+  document.querySelectorAll('[data-t]').forEach(function(el){el.textContent=t(el.dataset.t)});
   const tl=document.getElementById('themeLbl');
   if(tl)tl.textContent=isDark?t('day_lbl'):t('night_lbl');
-  updateSidebarSections();
+  buildTabMenu();
 }
 
 /* ===== MUSIC PLAYER ===== */
@@ -2927,8 +3182,8 @@ function renderDash(){
   else{minsLeft=(4*60+45)-(hr*60+mn)}
   if(minsLeft<0)minsLeft=0;
   const hLeft=Math.floor(minsLeft/60),mLeft=minsLeft%60;
-  const totalPpl=typeof PR!=='undefined'?PR.reduce((s,p)=>s+(FC.hc[p]||0),0):0;
-  const logCount=typeof FC!=='undefined'?FC.log.length:0;
+  const totalPpl=0;
+  const logCount=0;
   const todoLeft=todos.filter(td=>!td.done).length;
   let lastProd='—';let lastProdOps=0;
   try{const ph=JSON.parse(localStorage.getItem('glpc_prod_history')||'[]');if(ph.length){lastProd=ph[0].avg+'';lastProdOps=ph[0].count||0}}catch(e){}
@@ -2970,8 +3225,8 @@ function importAllData(e){
       Object.keys(data).forEach(k=>{if(k.startsWith('glpc_')){localStorage.setItem(k,data[k]);count++}});
       toast(t('data_imported')+' ('+count+')');
       // Reload everything
-      loadFC();loadLang();loadTheme();loadTodos();loadNotes();loadBoxes();loadChecklist();loadMusic();
-      updateSidebarLang();render();
+      loadLang();loadTheme();loadTodos();loadNotes();loadBoxes();loadChecklist();loadMusic();
+      updateUILang();render();
     }catch(err){toast(t('error')+': '+err.message)}
   };
   reader.readAsText(file);
@@ -3168,10 +3423,31 @@ function renderLoginDictList(){
 /* ===== UTILS ===== */
 function esc(s){const d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML}
 function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('v');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('v'),2400)}
-function saveFC(){try{localStorage.setItem('glpc_fc',JSON.stringify(FC))}catch(e){}}
-function loadFC(){try{const d=localStorage.getItem('glpc_fc');if(d){const p=JSON.parse(d);Object.assign(FC,p);PR.forEach(pr=>{if(!(pr in FC.hc))FC.hc[pr]=0;if(!(pr in FC.logins))FC.logins[pr]=''})}}catch(e){}}
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(curPage==='flow'&&fcTab===1)addFCTr();else if(curPage==='dup')findDups()}});
-FC.date=new Date().toISOString().slice(0,10);loadFC();loadLang();loadTheme();loadTodos();loadNotes();loadBoxes();loadChecklist();loadMusic();loadLoginDict();loadSideCollapsed();updateSidebarSections();updateSidebarLang();tickClock();setInterval(tickClock,1000);render();
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(curPage==='dup')findDups()}});
+loadLang();loadTheme();loadTodos();loadNotes();loadBoxes();loadChecklist();loadMusic();loadLoginDict();
+/* Wire up TAB_REGISTRY render functions */
+TAB_REGISTRY.home.render=renderBentoDashboard;
+TAB_REGISTRY.dash.render=renderDash;
+TAB_REGISTRY.labor.render=renderLabor;
+TAB_REGISTRY.prod.render=renderProd;
+TAB_REGISTRY.rollcall.render=renderRollCall;
+TAB_REGISTRY.target.render=renderTarget;
+TAB_REGISTRY.dup.render=renderDup;
+TAB_REGISTRY.boxes.render=renderBoxes;
+TAB_REGISTRY.delivery.render=renderDelivery;
+TAB_REGISTRY.crew.render=renderCrew;
+TAB_REGISTRY.calc.render=renderCalc;
+TAB_REGISTRY.notes.render=renderNotes;
+TAB_REGISTRY.timer.render=renderTimer;
+TAB_REGISTRY.qr.render=renderQR;
+TAB_REGISTRY.music.render=renderMusic;
+TAB_REGISTRY.settings.render=renderSettings;
+/* Initialize tab system */
+loadTabState();
+openTabs.forEach(function(id){if(id!=='home'){createTabElement(id);createPanelElement(id)}});
+setContentTarget('home');
+switchTab(activeTab);
+updateUILang();tickClock();setInterval(tickClock,1000);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').then(reg=>{
     // Check for updates every 5 minutes
