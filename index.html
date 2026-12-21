@@ -345,7 +345,6 @@ body.dark .home-stat{background:var(--wh);border-color:var(--ice)}
 
     <div class="side__section" data-section="analytics" onclick="toggleSection('analytics')" data-t="nav_analytics"><span data-t="nav_analytics">Аналитика</span><svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
     <button class="nav-item" data-page="dash" onclick="go('dash')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><line x1="2" y1="20" x2="22" y2="20"/></svg><span data-t="nav_dash">Дашборд</span></button>
-    <button class="nav-item" data-page="dc2" onclick="go('dc2')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg><span data-t="nav_dc2">DC2 Pick Reports</span></button>
     <button class="nav-item" data-page="labor" onclick="go('labor')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-t="nav_labor">Labor Control</span></button>
     <button class="nav-item" data-page="prod" onclick="go('prod')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg><span data-t="nav_prod">Продуктивность</span></button>
     <button class="nav-item" data-page="rollcall" onclick="go('rollcall')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4"/><path d="M8.5 12.5l2 2 4-4.5"/></svg><span data-t="nav_rollcall">Roll Call</span></button>
@@ -392,7 +391,7 @@ body.dark .home-stat{background:var(--wh);border-color:var(--ice)}
 <script>
 /* ===== NAV ===== */
 let curPage='home';
-const BREADCRUMBS={home:'',dash:'nav_analytics',dc2:'nav_analytics',labor:'nav_analytics',prod:'nav_analytics',rollcall:'nav_analytics',flow:'nav_tools',target:'nav_tools',dup:'nav_tools',boxes:'nav_tools',delivery:'nav_tools',crew:'nav_team',calc:'nav_utilities',notes:'nav_utilities',timer:'nav_utilities',qr:'nav_utilities',music:'nav_utilities',settings:'nav_settings_sec'};
+const BREADCRUMBS={home:'',dash:'nav_analytics',labor:'nav_analytics',prod:'nav_analytics',rollcall:'nav_analytics',flow:'nav_tools',target:'nav_tools',dup:'nav_tools',boxes:'nav_tools',delivery:'nav_tools',crew:'nav_team',calc:'nav_utilities',notes:'nav_utilities',timer:'nav_utilities',qr:'nav_utilities',music:'nav_utilities',settings:'nav_settings_sec'};
 
 function go(p){
   curPage=p;
@@ -412,7 +411,7 @@ function setTitle(title,sub){
 }
 function render(){
   const mc=document.querySelector('.main__content');
-  if(curPage==='dc2'||curPage==='labor'||curPage==='rollcall'){mc.style.maxWidth='none';mc.style.padding='0';mc.style.overflow='hidden'}
+  if(curPage==='labor'||curPage==='rollcall'){mc.style.maxWidth='none';mc.style.padding='0';mc.style.overflow='hidden'}
   else{mc.style.maxWidth=(curPage==='prod'||curPage==='dash'||curPage==='crew')?'1300px':'960px';mc.style.padding='';mc.style.overflow=''}
   if(curPage==='home')renderHome();
   else if(curPage==='flow')renderFlow();
@@ -430,7 +429,6 @@ function render(){
   else if(curPage==='labor')renderLabor();
   else if(curPage==='crew')renderCrew();
   else if(curPage==='settings')renderSettings();
-  else if(curPage==='dc2')renderDC2();
   else if(curPage==='rollcall')renderRollCall();
 }
 
@@ -452,13 +450,6 @@ function updateSidebarSections(){
       sibling=sibling.nextElementSibling;
     }
   });
-}
-
-/* ===== DC2 PAGE ===== */
-function renderDC2(){
-  setTitle('DC2 Pick Reports',t('dc2_desc'));
-  const mc=document.getElementById('content');
-  mc.innerHTML='<iframe class="dc2-frame" id="dc2Frame" src="./dc2-pick-reports.html" allow="clipboard-write" title="DC2 Pick Reports"></iframe>';
 }
 
 /* ===== ROLL CALL PAGE ===== */
@@ -544,7 +535,6 @@ function renderHome(){
   <div class="home-section">${t('nav_analytics')}</div>
   <div class="home-grid">
     <div class="home-card" onclick="go('dash')"><div class="home-card__icon" style="background:#e8eaf6"><svg fill="none" viewBox="0 0 24 24" stroke="#1a237e" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><line x1="2" y1="20" x2="22" y2="20"/></svg></div><h3>${t('nav_dash')}</h3><p>${t('dash_desc')}</p></div>
-    <div class="home-card" onclick="go('dc2')"><div class="home-card__icon" style="background:#f3e5f5"><svg fill="none" viewBox="0 0 24 24" stroke="#7b1fa2" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 3v18"/></svg></div><h3>DC2 Pick Reports</h3><p>${t('dc2_desc')}</p></div>
     <div class="home-card" onclick="go('labor')"><div class="home-card__icon" style="background:#e8eaf6"><svg fill="none" viewBox="0 0 24 24" stroke="#1a237e" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div><h3>${t('nav_labor')}</h3><p>${t('labor_desc')}</p></div>
     <div class="home-card" onclick="go('prod')"><div class="home-card__icon" style="background:#e8f5e9"><svg fill="none" viewBox="0 0 24 24" stroke="#2e7d32" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div><h3>${t('nav_prod')}</h3><p>${t('prod_desc')}</p></div>
     <div class="home-card" onclick="go('rollcall')"><div class="home-card__icon" style="background:#e0f7fa"><svg fill="none" viewBox="0 0 24 24" stroke="#00838f" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4"/><path d="M8.5 12.5l2 2 4-4.5"/></svg></div><h3>Roll Call</h3><p>${t('rollcall_desc')}</p></div>
