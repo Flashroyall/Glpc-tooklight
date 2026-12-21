@@ -495,7 +495,7 @@ body.dark .tab-menu__item:hover{background:var(--ice)}
 
 <!-- WORKSPACE -->
 <main class="workspace" id="workspace">
-  <div class="tab-panel active" id="panel-home" data-page="home"></div>
+  <div class="tab-panel active" data-page="home"></div>
 </main>
 
 <!-- TAB MENU -->
@@ -554,13 +554,7 @@ const renderedPanels=new Set();
 function loadTabState(){try{const d=localStorage.getItem('glpc_tabs');if(d){const s=JSON.parse(d);if(s.open&&s.open.length)openTabs=s.open.filter(id=>TAB_REGISTRY[id]);if(s.active&&TAB_REGISTRY[s.active])activeTab=s.active}}catch(e){}if(openTabs[0]!=='home')openTabs=['home',...openTabs.filter(t=>t!=='home')]}
 function saveTabState(){try{localStorage.setItem('glpc_tabs',JSON.stringify({open:openTabs,active:activeTab}))}catch(e){}}
 
-/* Content ID proxy — the key bridge for existing renderX() functions */
-function setContentTarget(pageId){
-  const old=document.getElementById('content');
-  if(old)old.removeAttribute('id');
-  const panel=document.getElementById('panel-'+pageId);
-  if(panel)panel.id='content';
-}
+/* Content ID proxy — removed, using inline approach in switchTab */
 
 /* Tab DOM creation */
 function createTabElement(pageId){
@@ -578,7 +572,6 @@ function createPanelElement(pageId){
   const reg=TAB_REGISTRY[pageId];if(!reg)return;
   const panel=document.createElement('div');
   panel.className='tab-panel';
-  panel.id='panel-'+pageId;
   panel.dataset.page=pageId;
   if(reg.wide)panel.style.maxWidth='1300px';
   if(reg.nopad){panel.style.maxWidth='none';panel.style.padding='0';panel.style.overflow='hidden'}
@@ -602,14 +595,22 @@ function switchTab(pageId){
   activeTab=pageId;
   curPage=pageId;
   document.querySelectorAll('#tabBar .tab').forEach(function(t){t.classList.toggle('active',t.dataset.tabId===pageId)});
-  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+pageId)});
-  setContentTarget(pageId);
-  if(!renderedPanels.has(pageId)){
-    const reg=TAB_REGISTRY[pageId];
-    if(reg&&reg.render)reg.render();
-    renderedPanels.add(pageId);
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.toggle('active',p.dataset.page===pageId)});
+  /* Ensure exactly one #content exists, inside the active panel */
+  var oldC=document.getElementById('content');if(oldC)oldC.removeAttribute('id');
+  var panel=document.querySelector('.tab-panel[data-page="'+pageId+'"]');
+  if(!panel)return;
+  /* For iframe tabs, keep existing content */
+  var isIframe=(pageId==='labor'||pageId==='rollcall');
+  if(isIframe&&renderedPanels.has(pageId)){
+    var inner=panel.firstElementChild;if(inner)inner.id='content';
+    saveTabState();return;
   }
-  const tabEl=document.querySelector('.tab[data-tab-id="'+pageId+'"]');
+  /* For all other tabs: wipe panel, insert fresh #content div, re-render */
+  panel.innerHTML='<div id="content"></div>';
+  var reg=TAB_REGISTRY[pageId];
+  if(reg&&reg.render){reg.render();renderedPanels.add(pageId)}
+  var tabEl=document.querySelector('.tab[data-tab-id="'+pageId+'"]');
   if(tabEl)tabEl.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
   saveTabState();
 }
@@ -617,7 +618,7 @@ function closeTab(pageId){
   if(pageId==='home')return;
   const idx=openTabs.indexOf(pageId);if(idx===-1)return;
   const tabEl=document.querySelector('.tab[data-tab-id="'+pageId+'"]');if(tabEl)tabEl.remove();
-  const panelEl=document.getElementById('panel-'+pageId);if(panelEl)panelEl.remove();
+  const panelEl=document.querySelector('.tab-panel[data-page="'+pageId+'"]');if(panelEl)panelEl.remove();
   openTabs.splice(idx,1);
   renderedPanels.delete(pageId);
   if(activeTab===pageId)switchTab(openTabs[Math.min(idx,openTabs.length-1)]||'home');
@@ -660,11 +661,13 @@ function go(p){openTab(p)}
 function setTitle(title,sub){document.title=title+' — GLP-C'}
 
 function render(){
+  /* Re-render active tab */
+  var panel=document.querySelector('.tab-panel[data-page="'+activeTab+'"]');
+  if(!panel)return;
+  panel.innerHTML='<div id="content"></div>';
   renderedPanels.delete(activeTab);
-  setContentTarget(activeTab);
-  const reg=TAB_REGISTRY[activeTab];
-  if(reg&&reg.render)reg.render();
-  renderedPanels.add(activeTab);
+  var reg=TAB_REGISTRY[activeTab];
+  if(reg&&reg.render){reg.render();renderedPanels.add(activeTab)}
 }
 
 /* ===== ROLL CALL PAGE ===== */
@@ -3445,7 +3448,6 @@ TAB_REGISTRY.settings.render=renderSettings;
 /* Initialize tab system */
 loadTabState();
 openTabs.forEach(function(id){if(id!=='home'){createTabElement(id);createPanelElement(id)}});
-setContentTarget('home');
 switchTab(activeTab);
 updateUILang();tickClock();setInterval(tickClock,1000);
 if('serviceWorker' in navigator){
