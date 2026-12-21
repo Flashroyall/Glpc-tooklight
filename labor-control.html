@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warehouse Labor Control v4 — Online</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0e1a;--bg2:#111827;--card:#1a2035;--card-h:#1e2842;
+--brd:#2a3550;--brd2:#3a4560;
+--t1:#e8ecf4;--t2:#8b95a8;--t3:#5a6478;
+--teal:#00d4aa;--cyan:#00b4d8;--blue:#3b82f6;
+--purple:#a855f7;--orange:#f59e0b;--red:#ef4444;
+--pink:#ec4899;--lime:#84cc16;
+--direct:#00d4aa;--indirect:#f59e0b;
+--pick:#3b82f6;--consol:#a855f7;--putaway:#0d9488;--wholesale:#f59e0b;--abnormal:#ef4444;--sort:#ec4899;
+--side:260px;--hdr:64px;--r:12px;--rs:8px;--rl:16px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Outfit',sans-serif;font-weight:600}
+.sidebar{position:fixed;left:0;top:0;width:var(--side);height:100vh;background:var(--bg2);border-right:1px solid var(--brd);z-index:100;display:flex;flex-direction:column}
+.sidebar-logo{padding:20px 24px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:12px}
+.sidebar-logo .li{width:40px;height:40px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.sidebar-logo h2{font-size:14px;line-height:1.3;font-weight:700;letter-spacing:.5px}
+.sidebar-logo span{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:1.5px}
+.sidebar-nav{flex:1;padding:12px;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--rs);cursor:pointer;transition:all .2s;color:var(--t2);font-size:14px;font-weight:500;margin-bottom:2px;position:relative}
+.ni:hover{background:rgba(255,255,255,.05);color:var(--t1)}
+.ni.active{background:linear-gradient(135deg,rgba(0,212,170,.15),rgba(59,130,246,.1));color:var(--teal);border:1px solid rgba(0,212,170,.2)}
+.ni .ic{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:18px;border-radius:8px;background:rgba(255,255,255,.03)}
+.ni.active .ic{background:rgba(0,212,170,.15)}
+.ni .badge{position:absolute;right:12px;background:var(--red);color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700}
+.main{margin-left:var(--side);min-height:100vh}
+.ph{height:var(--hdr);background:var(--bg2);border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:50;backdrop-filter:blur(10px)}
+.ph h1{font-size:18px;font-weight:600}
+.sb{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(0,212,170,.15);color:var(--teal);border:1px solid rgba(0,212,170,.3)}
+.sb::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hr{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--t2)}
+.ht{font-family:'Outfit',monospace;font-size:15px;font-weight:600;color:var(--t1)}
+.pc{padding:28px 32px}
+.sec{margin-bottom:28px}
+.st{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--t3);margin-bottom:16px;font-weight:600}
+/* KPI */
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kc{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:18px;position:relative;overflow:hidden;transition:all .3s}
+.kc:hover{transform:translateY(-2px);border-color:var(--brd2);box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r) var(--r) 0 0}
+.kc.c1::before{background:linear-gradient(90deg,var(--teal),var(--cyan))}
+.kc.c2::before{background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.kc.c3::before{background:linear-gradient(90deg,var(--teal),var(--lime))}
+.kc.c4::before{background:linear-gradient(90deg,var(--orange),var(--pink))}
+.kc.c5::before{background:linear-gradient(90deg,var(--purple),var(--pink))}
+.kc.c6::before{background:linear-gradient(90deg,var(--red),var(--orange))}
+.kc.c7::before{background:linear-gradient(90deg,var(--pick),var(--consol))}
+.kc.c8::before{background:linear-gradient(90deg,var(--putaway),var(--lime))}
+.ki{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.kl{font-size:11px;color:var(--t2);margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px}
+.kv{font-family:'Outfit',sans-serif;font-size:26px;font-weight:700;line-height:1.1}
+.ks{font-size:11px;color:var(--t3);margin-top:4px}
+/* PROCESS CARDS */
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.prc{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:18px;transition:all .3s}
+.prc:hover{border-color:var(--brd2);box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.prc .pn{font-family:'Outfit';font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.prc .pd{width:10px;height:10px;border-radius:50%}
+.prc .sr{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)}
+.prc .sr:last-child{border:none}
+.prc .sl{color:var(--t2)}
+.prc .sv{font-weight:600}
+.pb{height:6px;background:rgba(255,255,255,.06);border-radius:3px;margin-top:10px;overflow:hidden}
+.pb .f{height:100%;border-radius:3px;transition:width .5s}
+/* TABLE */
+.tw{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:rgba(255,255,255,.03);padding:11px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--t3);font-weight:600;border-bottom:1px solid var(--brd);white-space:nowrap}
+.dt td{padding:11px 14px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03);white-space:nowrap}
+.dt tr:hover td{background:rgba(255,255,255,.02)}
+.bdg{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600}
+.bd{background:rgba(0,212,170,.12);color:var(--direct)}
+.bi{background:rgba(245,158,11,.12);color:var(--indirect)}
+.bh{background:rgba(107,114,128,.15);color:#9ca3af}
+.bp{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600}
+/* FORM */
+.fc{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:22px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.fi{display:flex;flex-direction:column;gap:5px}
+.fi label{font-size:11px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.fi input,.fi select{background:var(--bg);border:1px solid var(--brd);border-radius:var(--rs);padding:9px 12px;color:var(--t1);font-size:14px;font-family:'DM Sans',sans-serif;transition:border-color .2s}
+.fi input:focus,.fi select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,212,170,.1)}
+.fi select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238b95a8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.fi select option{background:var(--bg2);color:var(--t1)}
+.btn{padding:9px 22px;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;border:none;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:8px}
+.btn1{background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff}
+.btn1:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,212,170,.3)}
+.btn2{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.btn2:hover{background:rgba(239,68,68,.25)}
+.btn3{background:rgba(255,255,255,.06);color:var(--t1);border:1px solid var(--brd)}
+.btn3:hover{background:rgba(255,255,255,.1)}
+.bts{padding:5px 12px;font-size:12px}
+/* ALERT */
+.al{padding:12px 16px;border-radius:var(--rs);font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:10px;animation:si .3s}
+.al-e{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red)}
+.al-s{background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.2);color:var(--teal)}
+.al-w{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:var(--orange)}
+@keyframes si{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+/* FLOW */
+.flg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.flc{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:18px}
+.flc h3{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.fls{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;border-bottom:1px solid rgba(255,255,255,.04)}
+.fls:last-child{border:none}
+.fli{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.fli label{font-size:10px;color:var(--t3)}
+.fli input{background:var(--bg);border:1px solid var(--brd);border-radius:6px;padding:5px 8px;color:var(--t1);font-size:12px;width:100%}
+/* SUMMARY CARDS */
+.sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.sumc{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:20px}
+.sumc h4{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+/* VALIDATION */
+.vi{background:var(--card);border:1px solid var(--brd);border-radius:var(--rs);padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;font-size:13px}
+.vic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.vi.e .vic{background:rgba(239,68,68,.12);color:var(--red)}
+.vi.w .vic{background:rgba(245,158,11,.12);color:var(--orange)}
+.vi.o .vic{background:rgba(0,212,170,.12);color:var(--teal)}
+.vi.i .vic{background:rgba(59,130,246,.12);color:var(--blue)}
+.vi.i{border-color:rgba(59,130,246,.2);background:rgba(59,130,246,.05)}
+/* FILTER */
+.fb{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.fb input,.fb select{background:var(--card);border:1px solid var(--brd);border-radius:var(--rs);padding:7px 12px;color:var(--t1);font-size:13px;font-family:'DM Sans',sans-serif}
+.fb input:focus,.fb select:focus{outline:none;border-color:var(--teal)}
+/* EXPAND */
+.er{display:none;background:rgba(0,0,0,.15)}
+.er.open{display:table-row}
+.tli{display:flex;align-items:flex-start;gap:10px;padding:6px 0;position:relative}
+.tli::before{content:'';position:absolute;left:14px;top:30px;bottom:-6px;width:2px;background:var(--brd)}
+.tli:last-child::before{display:none}
+.tld{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;z-index:1}
+/* PROCESS DETAIL WITH DIRECT/INDIRECT */
+.pdi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pdi .sub{padding:8px 10px;border-radius:6px;font-size:12px}
+.pdi .sub.direct{background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.15)}
+.pdi .sub.indirect{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15)}
+.pdi .sub .lbl{font-size:10px;color:var(--t3);text-transform:uppercase;margin-bottom:2px}
+.pdi .sub .val{font-family:'Outfit';font-size:16px;font-weight:700}
+/* COMBINED SECTION */
+.combo{background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(168,85,247,.08));border:1px solid rgba(59,130,246,.2);border-radius:var(--r);padding:18px;margin-top:10px}
+.combo h4{margin-bottom:10px;color:var(--cyan)}
+.combo .sr{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+/* TOAST */
+.toast{position:fixed;top:20px;right:20px;z-index:9999;padding:12px 18px;border-radius:var(--rs);font-size:13px;font-weight:500;animation:si .3s;max-width:400px;box-shadow:0 8px 40px rgba(0,0,0,.4)}
+.toast.s{background:rgba(0,212,170,.95);color:#fff}
+.toast.e{background:rgba(239,68,68,.95);color:#fff}
+.modal-o{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s}
+.modal{background:var(--card);border:1px solid var(--brd);border-radius:var(--rl);padding:24px;max-width:500px;width:90%}
+.modal h3{margin-bottom:14px;font-size:18px}
+.modal .ma{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.page{display:none}.page.active{display:block;animation:fadeIn .3s}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}
+.empty{text-align:center;padding:40px 20px;color:var(--t3)}
+.empty .ei{font-size:40px;margin-bottom:10px;opacity:.4}
+@media(max-width:1200px){.flg{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.kg{grid-template-columns:repeat(2,1fr)}.flg{grid-template-columns:1fr}}
+/* Flow section headers */
+.flow-sec{margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04)}
+.flow-sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.flow-sec.pick-sec{background:rgba(59,130,246,.06);border-color:rgba(59,130,246,.15)}
+.flow-sec.consol-sec{background:rgba(168,85,247,.06);border-color:rgba(168,85,247,.15)}
+.flow-sec.putaway-sec{background:rgba(13,148,136,.06);border-color:rgba(13,148,136,.15)}
+.flow-sec.wholesale-sec{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.15)}
+.flow-sec.abnormal-sec{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.15)}
+.flow-sec.sort-sec{background:rgba(236,72,153,.06);border-color:rgba(236,72,153,.15)}
+.flow-comment{margin-top:8px}
+.flow-comment label{font-size:10px;color:var(--t3);display:block;margin-bottom:2px}
+.flow-comment textarea{background:var(--bg);border:1px solid var(--brd);border-radius:6px;padding:6px 8px;color:var(--t1);font-size:11px;width:100%;resize:vertical;min-height:40px;font-family:'DM Sans',sans-serif}
+.flow-comment textarea:focus{outline:none;border-color:var(--teal)}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+</head>
+<body>
+<div class="sidebar" id="sidebar">
+<div class="sidebar-logo"><div class="li">🏭</div><div><h2>WAREHOUSE<br>LABOR CONTROL</h2><span>Online System v4</span></div></div>
+<nav class="sidebar-nav">
+<div class="ni active" data-page="dashboard"><div class="ic">📊</div>Dashboard</div>
+<div class="ni" data-page="startshift"><div class="ic">🚀</div>Start Shift</div>
+<div class="ni" data-page="transfers"><div class="ic">🔄</div>Transfers</div>
+<div class="ni" data-page="team"><div class="ic">👥</div>Team Overview</div>
+<div class="ni" data-page="history"><div class="ic">📋</div>Movement History</div>
+<div class="ni" data-page="flowboard"><div class="ic">📈</div>Flow Board</div>
+<div class="ni" data-page="analytics"><div class="ic">⚡</div>Process Analytics</div>
+<div class="ni" data-page="validation"><div class="ic">🛡️</div>Data Validation<span class="badge" id="valBadge" style="display:none">0</span></div>
+<div class="ni" data-page="settings"><div class="ic">⚙️</div>Settings</div>
+</nav>
+</div>
+<div class="main">
+<div class="ph">
+<div style="display:flex;align-items:center;gap:16px"><h1 id="pageTitle">Dashboard</h1><div class="sb" id="shiftBadge"><span>● LIVE SHIFT</span></div><div class="sb" id="syncBadge" style="background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.3)"><span>⏳ Offline</span></div></div>
+<div class="hr"><span id="shiftDate"></span><span id="shiftRange">06:00 – 16:45</span><span class="ht" id="curTime"></span></div>
+</div>
+<div class="pc">
+<div id="toastC"></div>
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+<div class="sec"><div class="st">Key Performance Indicators</div><div class="kg" id="kpiG"></div></div>
+<div class="sec"><div class="st">Pick + Consolidation Combined & Putaway Separate</div><div class="sumg" id="comboG"></div></div>
+<div class="sec"><div class="st">Process Overview (Direct / Indirect Split)</div><div class="pg" id="procG"></div></div>
+<div class="sec"><div class="st">Indirect Breakdown by Role</div><div class="kg" id="indG"></div></div>
+</div>
+<!-- START SHIFT -->
+<div class="page" id="page-startshift">
+<div class="sec"><div class="st">Register Operator</div><div class="fc"><div id="ssAlert"></div><div class="fg">
+<div class="fi"><label>Operator ID</label><input id="opId" placeholder="e.g. 123456"></div>
+<div class="fi"><label>Name (optional)</label><input id="opNm" placeholder="e.g. John"></div>
+<div class="fi"><label>Starting Process</label><select id="opPr"><option value="Pick">Pick</option><option value="Consolidation">Consolidation</option><option value="Putaway">Putaway</option><option value="Wholesale">Wholesale</option><option value="Abnormal">Abnormal</option><option value="Sort">Sort</option></select></div>
+<div class="fi"><label>Category</label><select id="opCat" onchange="updRoles('opCat','opRl')"><option value="Direct">Direct</option><option value="Indirect">Indirect</option></select></div>
+<div class="fi"><label>Role</label><select id="opRl"><option value="Operator">Operator</option></select></div>
+<div class="fi"><label>Start Time</label><input type="time" id="opSt" value="06:00"></div>
+<div class="fi"><label>OT (Overtime)</label><select id="opOT" onchange="toggleOTProc('opOT','opOTP')"><option value="no">No</option><option value="yes">✅ Yes — OT</option></select></div>
+<div class="fi" id="opOTPwrap" style="display:none"><label>OT Process</label><select id="opOTP"><option value="Pick">Pick</option><option value="Consolidation">Consolidation</option><option value="Putaway">Putaway</option><option value="Wholesale">Wholesale</option><option value="Abnormal">Abnormal</option><option value="Sort">Sort</option></select></div>
+<div class="fi" style="justify-content:flex-end"><button class="btn btn1" onclick="regOp()">➕ Register</button></div>
+</div></div></div>
+<div class="sec"><div class="st">📋 Bulk Import Operators</div><div class="fc"><div id="biAlert"></div>
+<p style="font-size:12px;color:var(--t3);margin-bottom:8px">Paste operator IDs (one per line, or comma/space separated). All will be registered to the same process/category/role below.</p>
+<div class="fg">
+<div class="fi" style="grid-column:1/-1"><textarea id="biList" rows="4" placeholder="60117049&#10;60138211&#10;60153815&#10;or: 60117049, 60138211, 60153815" style="width:100%;font-family:monospace;font-size:13px;background:var(--bg2);color:var(--t1);border:1px solid var(--brd);border-radius:8px;padding:10px;resize:vertical"></textarea></div>
+<div class="fi"><label>Process</label><select id="biPr"><option value="Pick">Pick</option><option value="Consolidation">Consolidation</option><option value="Putaway">Putaway</option><option value="Wholesale">Wholesale</option><option value="Abnormal">Abnormal</option><option value="Sort">Sort</option></select></div>
+<div class="fi"><label>Category</label><select id="biCat" onchange="updRoles('biCat','biRl')"><option value="Direct">Direct</option><option value="Indirect">Indirect</option></select></div>
+<div class="fi"><label>Role</label><select id="biRl"><option value="Operator">Operator</option></select></div>
+<div class="fi"><label>Start Time</label><input type="time" id="biSt" value="06:00"></div>
+<div class="fi"><label>OT (Overtime)</label><select id="biOT" onchange="toggleOTProc('biOT','biOTP')"><option value="no">No</option><option value="yes">✅ Yes — OT</option></select></div>
+<div class="fi" id="biOTPwrap" style="display:none"><label>OT Process</label><select id="biOTP"><option value="Pick">Pick</option><option value="Consolidation">Consolidation</option><option value="Putaway">Putaway</option><option value="Wholesale">Wholesale</option><option value="Abnormal">Abnormal</option><option value="Sort">Sort</option></select></div>
+<div class="fi" style="justify-content:flex-end"><button class="btn btn1" onclick="bulkImport()">📥 Import All</button></div>
+</div></div></div>
+<div class="sec"><div class="st">Registered Operators (<span id="opCnt">0</span>) — <span id="otCnt" style="color:var(--orange)">0 OT</span></div><div class="tw"><table class="dt"><thead><tr><th>ID</th><th>Name</th><th>Start</th><th>OT</th><th>Process</th><th>Category</th><th>Role</th><th>Actions</th></tr></thead><tbody id="opTB"></tbody></table></div></div>
+</div>
+<!-- TRANSFERS -->
+<div class="page" id="page-transfers">
+<div class="sec"><div class="st">Record Transfer (single)</div><div class="fc"><div id="trAlert"></div><div class="fg">
+<div class="fi"><label>Operator ID</label><input id="trId" placeholder="Operator ID" oninput="autoFrom()"></div>
+<div class="fi"><label>Movement Time</label><input type="time" id="trTm"></div>
+<div class="fi"><label>From Process (auto)</label><input id="trFr" readonly style="opacity:.7"></div>
+<div class="fi"><label>To Process</label><select id="trTo"><option value="">Select...</option><option>Pick</option><option>Consolidation</option><option>Putaway</option><option>Wholesale</option><option>Abnormal</option><option>Sort</option><option value="Home">🏠 Home</option><option value="GLP B">🔀 Transfer to GLP B</option></select></div>
+<div class="fi"><label>New Category</label><select id="trCat" onchange="updRoles('trCat','trRl')"><option value="Direct">Direct</option><option value="Indirect">Indirect</option></select></div>
+<div class="fi"><label>New Role</label><select id="trRl"><option value="Operator">Operator</option></select></div>
+</div><div style="margin-top:14px"><button class="btn btn1" onclick="recTr()">🔄 Record Transfer</button></div></div></div>
+<div class="sec"><div class="st">📋 Bulk Transfer (multiple operators)</div><div class="fc"><div id="btAlert"></div>
+<p style="font-size:12px;color:var(--t3);margin-bottom:8px">Paste multiple operator IDs (one per line, comma or space separated). All will be transferred to the same process at the same time.</p>
+<div class="fg">
+<div class="fi" style="grid-column:1/-1"><textarea id="btList" rows="3" placeholder="60117049&#10;60138211&#10;60153815" style="width:100%;font-family:monospace;font-size:13px;background:var(--bg2);color:var(--t1);border:1px solid var(--brd);border-radius:8px;padding:10px;resize:vertical"></textarea></div>
+<div class="fi"><label>Movement Time</label><input type="time" id="btTm"></div>
+<div class="fi"><label>To Process</label><select id="btTo"><option value="">Select...</option><option>Pick</option><option>Consolidation</option><option>Putaway</option><option>Wholesale</option><option>Abnormal</option><option>Sort</option><option value="Home">🏠 Home</option><option value="GLP B">🔀 Transfer to GLP B</option></select></div>
+<div class="fi"><label>New Category</label><select id="btCat" onchange="updRoles('btCat','btRl')"><option value="Direct">Direct</option><option value="Indirect">Indirect</option></select></div>
+<div class="fi"><label>New Role</label><select id="btRl"><option value="Operator">Operator</option></select></div>
+<div class="fi" style="justify-content:flex-end"><button class="btn btn1" onclick="bulkTr()">🔄 Transfer All</button></div>
+</div></div></div>
+<div class="sec"><div class="st">Recent Transfers</div><div class="tw"><table class="dt"><thead><tr><th>Time</th><th>Operator</th><th>From</th><th>To</th><th>Category</th><th>Role</th><th>Actions</th></tr></thead><tbody id="trTB"></tbody></table></div></div>
+</div>
+<!-- TEAM OVERVIEW -->
+<div class="page" id="page-team">
+<div class="fb"><input id="tSrch" placeholder="🔍 Search ID/Name..." oninput="rTeam()"><select id="tFP" onchange="rTeam()"><option value="">All Processes</option><option>Pick</option><option>Consolidation</option><option>Putaway</option><option>Wholesale</option><option>Abnormal</option><option>Sort</option></select><select id="tFC" onchange="rTeam()"><option value="">All Categories</option><option>Direct</option><option>Indirect</option></select></div>
+<div class="tw"><table class="dt"><thead><tr><th></th><th>ID</th><th>Name</th><th>Start</th><th>Current</th><th>Cat</th><th>Role</th><th>Last Move</th><th>Total</th><th>Direct</th><th>Indirect</th></tr></thead><tbody id="tmTB"></tbody></table></div>
+</div>
+<!-- HISTORY -->
+<div class="page" id="page-history">
+<div class="fb"><input id="hSrch" placeholder="🔍 Operator ID..." oninput="rHist()"><select id="hFP" onchange="rHist()"><option value="">All Processes</option><option>Pick</option><option>Consolidation</option><option>Putaway</option><option>Wholesale</option><option>Abnormal</option><option>Sort</option></select></div>
+<div class="tw"><table class="dt"><thead><tr><th>Time</th><th>Operator</th><th>From</th><th>To</th><th>Prev Cat</th><th>Prev Role</th><th>New Cat</th><th>New Role</th></tr></thead><tbody id="hTB"></tbody></table></div>
+</div>
+<!-- FLOW BOARD -->
+<div class="page" id="page-flowboard">
+<div class="sec"><div class="st">Shift Selection & Options</div>
+<div class="fc" style="margin-bottom:16px"><div class="fg">
+<div class="fi"><label>Shift Type</label><select id="shiftType" onchange="chgShift(this.value)"><option value="day">☀️ Day Shift (06:00–16:45)</option><option value="night">🌙 Night Shift (18:00–04:45, +1h to 05:45)</option></select></div>
+<div class="fi"><label>Extended Shift (+1h)</label><select id="extShift" onchange="chgExt(this.value)"><option value="">No (standard)</option><option value="Pick">Pick (+1h)</option><option value="Consolidation">Consolidation (+1h)</option><option value="Putaway">Putaway (+1h)</option><option value="Wholesale">Wholesale (+1h)</option><option value="Abnormal">Abnormal (+1h)</option><option value="Sort">Sort (+1h)</option><option value="all">All Processes (+1h)</option></select></div>
+</div></div></div>
+<div class="sec"><div class="st">👥 Current Headcount by Process</div><div class="kg" id="hcG"></div></div>
+<div class="sec"><div class="st">Cumulative Performance Checkpoints (with Direct/Indirect per Process)</div><div class="flg" id="flG"></div></div></div>
+<!-- ANALYTICS -->
+<div class="page" id="page-analytics">
+<div class="sec"><div class="st">Process Hours Breakdown</div><div class="pg" id="anG"></div></div>
+<div class="sec"><div class="st">Pick + Consolidation vs Putaway vs Sort</div><div class="sumg" id="anCombo"></div></div>
+</div>
+<!-- VALIDATION -->
+<div class="page" id="page-validation"><div class="sec"><div class="st">Data Validation & Alerts</div><div id="valList"></div></div></div>
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+<div class="sec"><div class="st">🌐 Firebase Online Sync</div><div class="fc">
+<div id="fbStatus" style="margin-bottom:12px"></div>
+<p style="font-size:12px;color:var(--t3);margin-bottom:12px;line-height:1.6">
+<strong style="color:var(--teal)">Щоб усі бачили зміни в реальному часі:</strong><br>
+1. Відкрий <a href="https://console.firebase.google.com/" target="_blank" style="color:var(--cyan)">Firebase Console</a><br>
+2. Натисни "Create a project" → введи назву (напр. "warehouse") → Continue → Continue → Create<br>
+3. Зліва натисни "Build" → "Realtime Database" → "Create Database" → Start in <strong>test mode</strong> → Enable<br>
+4. Скопіюй URL бази (формат: https://xxx.firebaseio.com) і встав сюди ↓<br>
+5. Зліва натисни ⚙️ Project settings → скопіюй "Web API Key" і встав сюди ↓<br>
+<em style="color:var(--orange)">⚠️ Всі хто відкриють цю сторінку з тими ж налаштуваннями — бачитимуть дані в реальному часі!</em>
+</p>
+<div class="fg">
+<div class="fi"><label>Database URL</label><input id="fbUrl" placeholder="https://your-project.firebaseio.com" value=""></div>
+<div class="fi"><label>API Key</label><input id="fbKey" placeholder="AIzaSy..." value=""></div>
+<div class="fi"><label>Room Name (optional)</label><input id="fbRoom" placeholder="shift1" value="default"></div>
+<div class="fi" style="justify-content:flex-end"><button class="btn btn1" onclick="connectFB()">🔗 Connect</button><button class="btn btn2 bts" style="margin-left:8px" onclick="disconnectFB()">Disconnect</button></div>
+</div></div></div>
+<div class="sec"><div class="st">System Settings</div><div class="fc"><h3 style="margin-bottom:14px">Shift Data Management</h3><div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn3" onclick="expJSON()">📥 Export JSON</button>
+<button class="btn btn3" onclick="expCSV()">📊 Export CSV</button>
+<button class="btn btn2" onclick="confirmReset()">🗑️ Reset All Data</button>
+</div></div></div></div>
+</div></div>
+<div id="modalC"></div>
+<script>
+const SHIFTS={day:{SS:360,SE:1005,SE_EXT:1065,BS:705,BE:750,FSH:10,FSH_EXT:11,label:'Day Shift 06:00–16:45'},night:{SS:1080,SE:1725,SE_EXT:1785,BS:1425,BE:1470,FSH:10,FSH_EXT:11,label:'Night Shift 18:00–04:45'}};
+let curShift='day';
+function getSS(){return SHIFTS[curShift].SS}
+function getSE(proc){const ep=S.extProc||'';const ext=ep==='all'||(ep&&ep===proc);return ext?SHIFTS[curShift].SE_EXT:SHIFTS[curShift].SE}
+function getBS(){return SHIFTS[curShift].BS}
+function getBE(){return SHIFTS[curShift].BE}
+function getFSH(proc){const ep=S.extProc||'';const ext=ep==='all'||(ep&&ep===proc);return ext?SHIFTS[curShift].FSH_EXT:SHIFTS[curShift].FSH}
+const PROCS=['Pick','Consolidation','Putaway','Wholesale','Abnormal','Sort'];
+const PC={Pick:'var(--pick)',Consolidation:'var(--consol)',Putaway:'var(--putaway)',Wholesale:'var(--wholesale)',Abnormal:'var(--abnormal)',Sort:'var(--sort)',Home:'#6b7280','GLP B':'#6366f1'};
+const DR=['Operator'],IR=['Spider','Yard Coordinator','Audit','Instructor','Training','LO','Day 1','Day 2','Retraining','Conveyor (Multi/Single)','Stacker','Housekeeping','Other',
+'QC','Kanban','Transfer',
+'Training Pick','Training Consolidation','Training Putaway','Training Wholesale','Training Abnormal','Training Sort',
+'Instructor Pick','Instructor Consolidation','Instructor Putaway','Instructor Wholesale','Instructor Abnormal','Instructor Sort',
+'Day 1 Pick','Day 1 Consolidation','Day 1 Putaway','Day 1 Wholesale','Day 1 Abnormal','Day 1 Sort',
+'Day 2 Pick','Day 2 Consolidation','Day 2 Putaway','Day 2 Wholesale','Day 2 Abnormal','Day 2 Sort',
+'Retraining Pick','Retraining Consolidation','Retraining Putaway','Retraining Wholesale','Retraining Abnormal','Retraining Sort'];
+const CPS_DAY=[540,720,900,1005];
+const CPS_DAY_EXT=[540,720,900,1005,1065];
+const CPS_NIGHT=[1260,1440,1620,1725];
+const CPS_NIGHT_EXT=[1260,1440,1620,1725,1785];
+function getCPS(){const hasExt=S.extProc||S.ops.some(o=>o.ext1h);if(curShift==='night')return hasExt?CPS_NIGHT_EXT:CPS_NIGHT;return hasExt?CPS_DAY_EXT:CPS_DAY}
+let S=loadS();
+function dS(){return{ops:[],trs:[],fout:{},sd:new Date().toISOString().slice(0,10),shift:'day',extProc:''}}
+function loadS(){try{const s=localStorage.getItem('wlc2');return s?JSON.parse(s):dS()}catch(e){return dS()}}
+function saveS(){localStorage.setItem('wlc2',JSON.stringify(S))}
+function t2m(t){if(typeof t==='string'){const p=t.split(':');let m=parseInt(p[0])*60+parseInt(p[1]);if(curShift==='night'&&m<SHIFTS.night.SS)m+=1440;return m}return t}
+function m2t(m){const w=((m%1440)+1440)%1440;return String(Math.floor(w/60)).padStart(2,'0')+':'+String(w%60).padStart(2,'0')}
+function netMin(s,e){if(e<=s)return 0;const bs=getBS(),be=getBE();if(be<=bs)return e-s;return(e-s)-Math.max(0,Math.min(e,be)-Math.max(s,bs))}
+function fH(h){return isNaN(h)||!isFinite(h)?'0.00':h.toFixed(2)}
+function getCur(id){const op=S.ops.find(o=>o.id===id);if(!op)return null;const ts=S.trs.filter(t=>t.oid===id).sort((a,b)=>a.tm-b.tm);if(!ts.length)return{pr:op.pr,cat:op.cat,rl:op.rl,lt:null};const l=ts[ts.length-1];return{pr:l.tp,cat:l.nc,rl:l.nr,lt:l.tm}}
+function getIvs(id){const op=S.ops.find(o=>o.id===id);if(!op)return[];const ts=S.trs.filter(t=>t.oid===id).sort((a,b)=>a.tm-b.tm);const ivs=[];let cs=op.st||getSS(),cp=op.pr,cc=op.cat,cr=op.rl;
+for(const t of ts){if(cp!=='Home'&&cp!=='GLP B')ivs.push({s:cs,e:t.tm,pr:cp,cat:cc,rl:cr});cs=t.tm;cp=t.tp;cc=t.nc;cr=t.nr}
+const se=op.ext1h?SHIFTS[curShift].SE_EXT:getSE(cp);
+if(cp!=='Home'&&cp!=='GLP B')ivs.push({s:cs,e:se,pr:cp,cat:cc,rl:cr});return ivs}
+function getHrs(id){const ivs=getIvs(id);let t=0,d=0,i=0;for(const v of ivs){const n=netMin(v.s,v.e);t+=n;if(v.cat==='Direct')d+=n;else i+=n}return{total:t/60,direct:d/60,indirect:i/60,ivs}}
+function getAgg(){
+const d={to:S.ops.length,th:0,dh:0,ih:0,pr:{},ir:{},prIR:{},combo:{pickConsol:{t:0,d:0,i:0,ops:new Set()},putaway:{t:0,d:0,i:0,ops:new Set()},abnormal:{t:0,d:0,i:0,ops:new Set()},sort:{t:0,d:0,i:0,ops:new Set()}}};
+PROCS.forEach(p=>{d.pr[p]={t:0,d:0,i:0,ops:new Set()};d.prIR[p]={}});
+IR.forEach(r=>{d.ir[r]=0});
+for(const op of S.ops){const h=getHrs(op.id);d.th+=h.total;d.dh+=h.direct;d.ih+=h.indirect;
+for(const v of h.ivs){const n=netMin(v.s,v.e)/60;if(d.pr[v.pr]){d.pr[v.pr].t+=n;d.pr[v.pr].ops.add(op.id);
+if(v.cat==='Direct')d.pr[v.pr].d+=n;else d.pr[v.pr].i+=n}
+if(v.cat==='Indirect'&&d.ir.hasOwnProperty(v.rl))d.ir[v.rl]+=n;
+if(v.cat==='Indirect'&&d.prIR[v.pr]){if(!d.prIR[v.pr][v.rl])d.prIR[v.pr][v.rl]=0;d.prIR[v.pr][v.rl]+=n}
+if(v.pr==='Pick'||v.pr==='Consolidation'){d.combo.pickConsol.t+=n;d.combo.pickConsol.ops.add(op.id);if(v.cat==='Direct')d.combo.pickConsol.d+=n;else d.combo.pickConsol.i+=n}
+if(v.pr==='Putaway'){d.combo.putaway.t+=n;d.combo.putaway.ops.add(op.id);if(v.cat==='Direct')d.combo.putaway.d+=n;else d.combo.putaway.i+=n}
+if(v.pr==='Abnormal'){d.combo.abnormal.t+=n;d.combo.abnormal.ops.add(op.id);if(v.cat==='Direct')d.combo.abnormal.d+=n;else d.combo.abnormal.i+=n}
+if(v.pr==='Sort'){d.combo.sort.t+=n;d.combo.sort.ops.add(op.id);if(v.cat==='Direct')d.combo.sort.d+=n;else d.combo.sort.i+=n}
+}}return d}
+function getCum(cp){
+const d={th:0,dh:0,ih:0,pr:{},prIR:{},ir:{},combo:{pickConsol:{t:0,d:0,i:0},putaway:{t:0,d:0,i:0},abnormal:{t:0,d:0,i:0},sort:{t:0,d:0,i:0}},oc:0};
+PROCS.forEach(p=>{d.pr[p]={t:0,d:0,i:0};d.prIR[p]={}});IR.forEach(r=>{d.ir[r]=0});const ao=new Set();
+for(const op of S.ops){const ivs=getIvs(op.id);for(const v of ivs){if(v.s>=cp)continue;const ee=Math.min(v.e,cp);const n=netMin(v.s,ee)/60;
+if(n>0){ao.add(op.id);d.th+=n;if(v.cat==='Direct')d.dh+=n;else d.ih+=n;
+if(d.pr[v.pr]){d.pr[v.pr].t+=n;if(v.cat==='Direct')d.pr[v.pr].d+=n;else d.pr[v.pr].i+=n}
+if(v.cat==='Indirect'){if(d.ir.hasOwnProperty(v.rl))d.ir[v.rl]+=n;if(d.prIR[v.pr]){if(!d.prIR[v.pr][v.rl])d.prIR[v.pr][v.rl]=0;d.prIR[v.pr][v.rl]+=n}}
+if(v.pr==='Pick'||v.pr==='Consolidation'){d.combo.pickConsol.t+=n;if(v.cat==='Direct')d.combo.pickConsol.d+=n;else d.combo.pickConsol.i+=n}
+if(v.pr==='Putaway'){d.combo.putaway.t+=n;if(v.cat==='Direct')d.combo.putaway.d+=n;else d.combo.putaway.i+=n}
+if(v.pr==='Abnormal'){d.combo.abnormal.t+=n;if(v.cat==='Direct')d.combo.abnormal.d+=n;else d.combo.abnormal.i+=n}
+if(v.pr==='Sort'){d.combo.sort.t+=n;if(v.cat==='Direct')d.combo.sort.d+=n;else d.combo.sort.i+=n}
+}}}d.oc=ao.size;return d}
+// UI
+function toggleOTProc(otId,procId){const v=document.getElementById(otId).value;document.getElementById(procId+'wrap').style.display=v==='yes'?'':'none'}
+function updRoles(cid,rid){const c=document.getElementById(cid).value,s=document.getElementById(rid);s.innerHTML='';(c==='Direct'?DR:IR).forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;s.appendChild(o)})}
+function toast(m,t='s'){const d=document.createElement('div');d.className='toast '+t;d.textContent=m;document.getElementById('toastC').appendChild(d);setTimeout(()=>d.remove(),3500)}
+function sAlert(id,m,t='e'){document.getElementById(id).innerHTML=`<div class="al al-${t==='e'?'e':t==='s'?'s':'w'}"><span>${t==='e'?'⚠️':t==='s'?'✅':'⚡'}</span>${m}</div>`;setTimeout(()=>{const el=document.getElementById(id);if(el)el.innerHTML=''},4000)}
+// NAV
+document.querySelectorAll('.ni').forEach(n=>{n.addEventListener('click',function(){document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));this.classList.add('active');const p=this.dataset.page;document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');const T={dashboard:'Dashboard',startshift:'Start Shift',transfers:'Transfers',team:'Team Overview',history:'Movement History',flowboard:'Flow Board',analytics:'Process Analytics',validation:'Data Validation',settings:'Settings'};document.getElementById('pageTitle').textContent=T[p]||p;rPage(p)})});
+function rPage(p){if(p==='dashboard')rDash();else if(p==='startshift')rOps();else if(p==='transfers')rTrs();else if(p==='team')rTeam();else if(p==='history')rHist();else if(p==='flowboard')rFlow();else if(p==='analytics')rAn();else if(p==='validation')rVal()}
+// REGISTER
+function regOp(){const id=document.getElementById('opId').value.trim(),nm=document.getElementById('opNm').value.trim(),pr=document.getElementById('opPr').value,cat=document.getElementById('opCat').value,rl=document.getElementById('opRl').value;
+if(!id){sAlert('ssAlert','Enter Operator ID');return}if(S.ops.find(o=>o.id===id)){sAlert('ssAlert','Operator '+id+' already registered');return}
+const st=t2m(document.getElementById('opSt').value||'06:00');const ot=document.getElementById('opOT').value==='yes';const otPr=ot?document.getElementById('opOTP').value:'';S.ops.push({id,nm,pr,cat,rl,st,ot,otPr});saveS();document.getElementById('opId').value='';document.getElementById('opNm').value='';toast('Operator '+id+' registered'+(ot?' (OT → '+otPr+')':''));rOps();rDash()}
+function rmOp(id){S.ops=S.ops.filter(o=>o.id!==id);S.trs=S.trs.filter(t=>t.oid!==id);saveS();rOps();rDash();toast('Operator '+id+' removed')}
+function bulkImport(){const raw=document.getElementById('biList').value.trim();if(!raw){sAlert('biAlert','Paste operator IDs');return}
+const ids=raw.split(/[\n,;\s]+/).map(s=>s.trim()).filter(s=>s.length>0);if(!ids.length){sAlert('biAlert','No valid IDs found');return}
+const pr=document.getElementById('biPr').value,cat=document.getElementById('biCat').value,rl=document.getElementById('biRl').value;
+const st=t2m(document.getElementById('biSt').value||'06:00');const ot=document.getElementById('biOT').value==='yes';const otPr=ot?document.getElementById('biOTP').value:'';
+let added=0,skipped=[];
+ids.forEach(id=>{if(S.ops.find(o=>o.id===id)){skipped.push(id);return}S.ops.push({id,nm:'',pr,cat,rl,st,ot,otPr});added++});
+saveS();document.getElementById('biList').value='';rOps();rDash();
+const msg=`✅ ${added} operator(s) imported to ${pr}` +(ot?' (OT → '+otPr+')':'')+(skipped.length?` — ${skipped.length} skipped (already registered: ${skipped.join(', ')})`:'');
+sAlert('biAlert',msg,'s');toast(added+' operators imported')}
+function rOps(){const tb=document.getElementById('opTB');document.getElementById('opCnt').textContent=S.ops.length;
+if(!S.ops.length){tb.innerHTML='<tr><td colspan="8"><div class="empty"><div class="ei">👤</div><p>No operators yet</p></div></td></tr>';return}
+const otCount=S.ops.filter(o=>o.ot).length;document.getElementById('otCnt').textContent=otCount+' OT';
+tb.innerHTML=S.ops.map(o=>`<tr><td><strong>${o.id}</strong></td><td>${o.nm||'—'}</td><td>${o.st?m2t(o.st):'06:00'}</td><td>${o.ot?'<span class="bdg" style="background:rgba(245,158,11,.15);color:var(--orange);font-size:10px">OT → '+o.otPr+'</span>':'—'}</td><td><span class="bp" style="background:${PC[o.pr]}22;color:${PC[o.pr]}">${o.pr}</span></td><td><span class="bdg ${o.cat==='Direct'?'bd':'bi'}">${o.cat}</span></td><td>${o.rl}</td><td><button class="btn ${o.ext1h?'btn1':'btn3'} bts" onclick="toggleExt1h('${o.id}')" title="${o.ext1h?'Remove +1h':'Add +1h'}" style="font-size:10px;padding:2px 6px;margin-right:4px">${o.ext1h?'⏰-1h':'⏰+1h'}</button><button class="btn btn2 bts" onclick="rmOp('${o.id}')">✕</button></td></tr>`).join('')}
+// TRANSFERS
+function autoFrom(){const id=document.getElementById('trId').value.trim(),cs=getCur(id);document.getElementById('trFr').value=cs?cs.pr:''}
+function recTr(){const oid=document.getElementById('trId').value.trim(),ts=document.getElementById('trTm').value,tp=document.getElementById('trTo').value;let nc=document.getElementById('trCat').value,nr=document.getElementById('trRl').value;
+if(!oid){sAlert('trAlert','Enter Operator ID');return}if(!S.ops.find(o=>o.id===oid)){sAlert('trAlert','Operator '+oid+' not registered');return}if(!ts){sAlert('trAlert','Select time');return}if(!tp){sAlert('trAlert','Select destination');return}
+const maxSE=S.extProc?SHIFTS[curShift].SE_EXT:SHIFTS[curShift].SE;const tm=t2m(ts);if(tm<getSS()||tm>maxSE){sAlert('trAlert','Time must be '+m2t(getSS())+'-'+m2t(maxSE));return}
+const cs=getCur(oid);if(cs&&(cs.pr==='Home'||cs.pr==='GLP B')){sAlert('trAlert','Operator already '+cs.pr);return}
+const lt=cs&&cs.lt?cs.lt:getSS();if(tm<=lt&&cs&&cs.lt){sAlert('trAlert','Time must be after '+m2t(lt));return}
+if(S.trs.find(t=>t.oid===oid&&t.tm===tm)){sAlert('trAlert','Duplicate transfer');return}
+const fp=cs?cs.pr:S.ops.find(o=>o.id===oid).pr;const pc=cs?cs.cat:S.ops.find(o=>o.id===oid).cat;const prl=cs?cs.rl:S.ops.find(o=>o.id===oid).rl;
+if(tp==='Home'||tp==='GLP B'){nc='—';nr='—'}
+S.trs.push({oid,tm,fp,tp,pc,prl,nc,nr});S.trs.sort((a,b)=>a.tm-b.tm);saveS();
+document.getElementById('trId').value='';document.getElementById('trFr').value='';document.getElementById('trTo').value='';
+toast(tp==='Home'?oid+' sent Home at '+ts:tp==='GLP B'?oid+' transferred to GLP B at '+ts:'Transfer: '+oid+' → '+tp);rTrs();rDash()}
+function rTrs(){const tb=document.getElementById('trTB');const ss=[...S.trs].sort((a,b)=>b.tm-a.tm);
+if(!ss.length){tb.innerHTML='<tr><td colspan="7"><div class="empty"><div class="ei">🔄</div><p>No transfers</p></div></td></tr>';return}
+tb.innerHTML=ss.map((t,i)=>{const idx=S.trs.indexOf(t);return `<tr><td><strong>${m2t(t.tm)}</strong></td><td>${t.oid}</td><td><span class="bp" style="background:${(PC[t.fp]||'#6b7280')}22;color:${PC[t.fp]||'#6b7280'}">${t.fp}</span></td><td><span class="bp" style="background:${(PC[t.tp]||'#6b7280')}22;color:${PC[t.tp]||'#6b7280'}">${t.tp==='Home'?'🏠 Home':t.tp==='GLP B'?'🔀 GLP B':t.tp}</span></td><td><span class="bdg ${t.nc==='—'?'bh':t.nc==='Direct'?'bd':'bi'}">${t.nc}</span></td><td>${t.nr}</td><td><button class="btn btn2 bts" onclick="rmTr(${idx})">✕</button></td></tr>`}).join('')}
+function rmTr(idx){const t=S.trs[idx];if(!t)return;S.trs.splice(idx,1);saveS();toast('Transfer removed: '+t.oid+' at '+m2t(t.tm));rTrs();rDash()}
+function bulkTr(){const raw=document.getElementById('btList').value.trim();if(!raw){sAlert('btAlert','Paste operator IDs');return}
+const ids=raw.split(/[\n,;\s]+/).map(s=>s.trim()).filter(s=>s.length>0);if(!ids.length){sAlert('btAlert','No valid IDs found');return}
+const ts=document.getElementById('btTm').value,tp=document.getElementById('btTo').value;let nc=document.getElementById('btCat').value,nr=document.getElementById('btRl').value;
+if(!ts){sAlert('btAlert','Select time');return}if(!tp){sAlert('btAlert','Select destination');return}
+const maxSE=S.extProc?SHIFTS[curShift].SE_EXT:SHIFTS[curShift].SE;const tm=t2m(ts);if(tm<getSS()||tm>maxSE){sAlert('btAlert','Time must be '+m2t(getSS())+'-'+m2t(maxSE));return}
+if(tp==='Home'||tp==='GLP B'){nc='—';nr='—'}
+let ok=0,errs=[];
+ids.forEach(oid=>{const op=S.ops.find(o=>o.id===oid);if(!op){errs.push(oid+' not registered');return}
+const cs=getCur(oid);if(cs&&(cs.pr==='Home'||cs.pr==='GLP B')){errs.push(oid+' already '+cs.pr);return}
+const lt=cs&&cs.lt?cs.lt:getSS();if(tm<=lt&&cs&&cs.lt){errs.push(oid+' time before last move');return}
+if(S.trs.find(t=>t.oid===oid&&t.tm===tm)){errs.push(oid+' duplicate');return}
+const fp=cs?cs.pr:op.pr;const pc=cs?cs.cat:op.cat;const prl=cs?cs.rl:op.rl;
+S.trs.push({oid,tm,fp,tp,pc,prl,nc,nr});ok++});
+S.trs.sort((a,b)=>a.tm-b.tm);saveS();document.getElementById('btList').value='';rTrs();rDash();
+const msg=`✅ ${ok} transfer(s) to ${tp} at ${ts}`+(errs.length?` — ${errs.length} error(s): ${errs.join('; ')}`:'');
+sAlert('btAlert',msg,errs.length?'w':'s');toast(ok+' operators transferred')}
+function toggleExt1h(id){const op=S.ops.find(o=>o.id===id);if(!op)return;op.ext1h=!op.ext1h;saveS();rOps();rDash();rFlow();toast(op.id+(op.ext1h?' +1h extended':' back to standard'))}
+// DASHBOARD
+function rDash(){
+const d=getAgg();const dp=d.th>0?(d.dh/d.th*100):0;const ip=d.th>0?(d.ih/d.th*100):0;
+const otOps=S.ops.filter(o=>o.ot);const otH=otOps.reduce((s,o)=>s+getHrs(o.id).total,0);
+const pcT=d.combo.pickConsol.t;const puT=d.combo.putaway.t;
+document.getElementById('kpiG').innerHTML=`
+<div class="kc c1"><div class="ki" style="background:rgba(0,212,170,.12);color:var(--teal)">👥</div><div class="kl">Total Operators</div><div class="kv">${d.to}</div><div class="ks">Registered this shift</div></div>
+<div class="kc c2"><div class="ki" style="background:rgba(59,130,246,.12);color:var(--blue)">⏱️</div><div class="kl">Total Labor Hours</div><div class="kv">${fH(d.th)}</div><div class="ks">Paid working hours</div></div>
+<div class="kc c3"><div class="ki" style="background:rgba(0,212,170,.12);color:var(--teal)">⚡</div><div class="kl">Direct Hours</div><div class="kv">${fH(d.dh)}</div><div class="ks">${dp.toFixed(1)}% of total</div></div>
+<div class="kc c4"><div class="ki" style="background:rgba(245,158,11,.12);color:var(--orange)">🔧</div><div class="kl">Indirect Hours</div><div class="kv">${fH(d.ih)}</div><div class="ks">${ip.toFixed(1)}% of total</div></div>
+<div class="kc" style="border-left:3px solid #f59e0b"><div class="ki" style="background:rgba(245,158,11,.12);color:#f59e0b">⏰</div><div class="kl">OT Operators</div><div class="kv">${otOps.length}</div><div class="ks">${fH(otH)}h overtime</div></div>
+<div class="kc c7"><div class="ki" style="background:rgba(59,130,246,.12);color:var(--blue)">📦</div><div class="kl">Pick + Consol</div><div class="kv">${fH(pcT)}</div><div class="ks">${d.combo.pickConsol.ops.size} operators</div></div>
+<div class="kc c8"><div class="ki" style="background:rgba(13,148,136,.12);color:var(--putaway)">🏗️</div><div class="kl">Putaway</div><div class="kv">${fH(puT)}</div><div class="ks">${d.combo.putaway.ops.size} operators</div></div>
+<div class="kc c6"><div class="ki" style="background:rgba(239,68,68,.12);color:var(--red)">⚠️</div><div class="kl">Abnormal</div><div class="kv">${fH(d.combo.abnormal.t)}</div><div class="ks">${d.combo.abnormal.ops.size} operators</div></div>
+<div class="kc" style="border-left:3px solid var(--sort)"><div class="ki" style="background:rgba(236,72,153,.12);color:var(--sort)">🔀</div><div class="kl">Sort</div><div class="kv">${fH(d.combo.sort.t)}</div><div class="ks">${d.combo.sort.ops.size} operators</div></div>`;
+// COMBO CARDS
+document.getElementById('comboG').innerHTML=`
+<div class="sumc" style="border-left:4px solid var(--blue)"><h4>📦 Pick + Consolidation Combined</h4>
+<div class="sr"><span style="color:var(--t2)">Total Hours</span><span style="font-weight:700">${fH(d.combo.pickConsol.t)}</span></div>
+<div class="sr"><span style="color:var(--direct)">Direct Hours</span><span style="font-weight:700;color:var(--direct)">${fH(d.combo.pickConsol.d)}</span></div>
+<div class="sr"><span style="color:var(--indirect)">Indirect Hours</span><span style="font-weight:700;color:var(--indirect)">${fH(d.combo.pickConsol.i)}</span></div>
+<div class="sr"><span style="color:var(--t2)">Operators</span><span style="font-weight:700">${d.combo.pickConsol.ops.size}</span></div>
+<div class="pdi"><div class="sub direct"><div class="lbl">Pick Direct</div><div class="val" style="color:var(--direct)">${fH(d.pr.Pick.d)}</div></div><div class="sub indirect"><div class="lbl">Pick Indirect</div><div class="val" style="color:var(--indirect)">${fH(d.pr.Pick.i)}</div></div>
+<div class="sub direct"><div class="lbl">Consol Direct</div><div class="val" style="color:var(--direct)">${fH(d.pr.Consolidation.d)}</div></div><div class="sub indirect"><div class="lbl">Consol Indirect</div><div class="val" style="color:var(--indirect)">${fH(d.pr.Consolidation.i)}</div></div></div></div>
+<div class="sumc" style="border-left:4px solid var(--putaway)"><h4>🏗️ Putaway Separate</h4>
+<div class="sr"><span style="color:var(--t2)">Total Hours</span><span style="font-weight:700">${fH(d.combo.putaway.t)}</span></div>
+<div class="sr"><span style="color:var(--direct)">Direct Hours</span><span style="font-weight:700;color:var(--direct)">${fH(d.combo.putaway.d)}</span></div>
+<div class="sr"><span style="color:var(--indirect)">Indirect Hours</span><span style="font-weight:700;color:var(--indirect)">${fH(d.combo.putaway.i)}</span></div>
+<div class="sr"><span style="color:var(--t2)">Operators</span><span style="font-weight:700">${d.combo.putaway.ops.size}</span></div>
+<div class="pdi"><div class="sub direct"><div class="lbl">Putaway Direct</div><div class="val" style="color:var(--direct)">${fH(d.pr.Putaway.d)}</div></div><div class="sub indirect"><div class="lbl">Putaway Indirect</div><div class="val" style="color:var(--indirect)">${fH(d.pr.Putaway.i)}</div></div></div></div>
+<div class="sumc" style="border-left:4px solid var(--red)"><h4>⚠️ Abnormal (Direct — Operator)</h4>
+<div class="sr"><span style="color:var(--t2)">Total Hours</span><span style="font-weight:700">${fH(d.combo.abnormal.t)}</span></div>
+<div class="sr"><span style="color:var(--direct)">Direct Hours</span><span style="font-weight:700;color:var(--direct)">${fH(d.combo.abnormal.d)}</span></div>
+<div class="sr"><span style="color:var(--indirect)">Indirect Hours</span><span style="font-weight:700;color:var(--indirect)">${fH(d.combo.abnormal.i)}</span></div>
+<div class="sr"><span style="color:var(--t2)">Operators</span><span style="font-weight:700">${d.combo.abnormal.ops.size}</span></div>
+<div class="pdi"><div class="sub direct"><div class="lbl">Abnormal Direct</div><div class="val" style="color:var(--direct)">${fH(d.pr.Abnormal.d)}</div></div><div class="sub indirect"><div class="lbl">Abnormal Indirect</div><div class="val" style="color:var(--indirect)">${fH(d.pr.Abnormal.i)}</div></div></div></div>
+<div class="sumc" style="border-left:4px solid var(--sort)"><h4>🔀 Sort</h4>
+<div class="sr"><span style="color:var(--t2)">Total Hours</span><span style="font-weight:700">${fH(d.combo.sort.t)}</span></div>
+<div class="sr"><span style="color:var(--direct)">Direct Hours</span><span style="font-weight:700;color:var(--direct)">${fH(d.combo.sort.d)}</span></div>
+<div class="sr"><span style="color:var(--indirect)">Indirect Hours</span><span style="font-weight:700;color:var(--indirect)">${fH(d.combo.sort.i)}</span></div>
+<div class="sr"><span style="color:var(--t2)">Operators</span><span style="font-weight:700">${d.combo.sort.ops.size}</span></div>
+<div class="pdi"><div class="sub direct"><div class="lbl">Sort Direct</div><div class="val" style="color:var(--direct)">${fH(d.pr.Sort.d)}</div></div><div class="sub indirect"><div class="lbl">Sort Indirect</div><div class="val" style="color:var(--indirect)">${fH(d.pr.Sort.i)}</div></div></div></div>`;
+// PROCESS CARDS WITH DIRECT/INDIRECT SPLIT
+document.getElementById('procG').innerHTML=PROCS.map(p=>{const pd=d.pr[p];const dp2=pd.t>0?(pd.d/pd.t*100):0;
+return `<div class="prc"><div class="pn"><div class="pd" style="background:${PC[p]}"></div>${p}</div>
+<div class="sr"><span class="sl">Total Hours</span><span class="sv">${fH(pd.t)}</span></div>
+<div class="sr"><span class="sl">Operators</span><span class="sv">${pd.ops.size}</span></div>
+<div class="pdi"><div class="sub direct"><div class="lbl">Direct</div><div class="val" style="color:var(--direct)">${fH(pd.d)}</div></div><div class="sub indirect"><div class="lbl">Indirect</div><div class="val" style="color:var(--indirect)">${fH(pd.i)}</div></div></div>
+${(()=>{const re=Object.entries(d.prIR[p]||{}).filter(([r,h])=>h>0);return re.length?'<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.06)">'+re.map(([r,h])=>`<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0"><span style="color:var(--indirect);opacity:.8">⤷ ${r}</span><span style="color:var(--indirect)">${fH(h)}h</span></div>`).join('')+'</div>':''})()}
+<div class="pb"><div class="f" style="width:${dp2}%;background:linear-gradient(90deg,var(--direct),var(--cyan))"></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:3px;font-size:10px;color:var(--t3)"><span>D ${dp2.toFixed(0)}%</span><span>I ${(100-dp2).toFixed(0)}%</span></div>
+</div>`}).join('');
+// INDIRECT
+const ti=d.ih||0;
+document.getElementById('indG').innerHTML=IR.filter(r=>(d.ir[r]||0)>0||['Spider','Yard Coordinator','Audit','Instructor','Training','LO','Day 1','Day 2','Retraining','Conveyor (Multi/Single)','Stacker','Housekeeping','Other'].includes(r)).map(r=>{const h=d.ir[r]||0;const pct=ti>0?(h/ti*100):0;
+return `<div class="kc c4"><div class="kl">${r}</div><div class="kv" style="color:var(--orange)">${fH(h)}</div><div class="ks">${pct.toFixed(1)}% of indirect</div></div>`}).join('')}
+// TEAM
+function rTeam(){const sr=(document.getElementById('tSrch').value||'').toLowerCase(),fp=document.getElementById('tFP').value,fc=document.getElementById('tFC').value,tb=document.getElementById('tmTB');
+let ops=S.ops.map(o=>{const cs=getCur(o.id),h=getHrs(o.id);return{...o,cp:cs.pr,cc:cs.cat,cr:cs.rl,lt:cs.lt,h}});
+if(sr)ops=ops.filter(o=>o.id.toLowerCase().includes(sr)||(o.nm||'').toLowerCase().includes(sr));
+if(fp)ops=ops.filter(o=>o.cp===fp);if(fc)ops=ops.filter(o=>o.cc===fc);
+if(!ops.length){tb.innerHTML='<tr><td colspan="11"><div class="empty"><div class="ei">👥</div><p>No operators found</p></div></td></tr>';return}
+tb.innerHTML=ops.map((o,i)=>{const ivH=o.h.ivs.map(v=>{const n=netMin(v.s,v.e)/60;return `<div class="tli"><div class="tld" style="background:${PC[v.pr]}22;color:${PC[v.pr]}">⬤</div><div><strong>${m2t(v.s)}–${m2t(v.e)}</strong> · ${v.pr} · <span class="bdg ${v.cat==='Direct'?'bd':'bi'}">${v.cat}</span> · ${v.rl}<br><span style="font-size:11px;color:var(--t3)">Net: ${fH(n)}h</span></div></div>`}).join('');
+return `<tr style="cursor:pointer" onclick="document.getElementById('ex-${i}').classList.toggle('open')">
+<td>${o.h.ivs.length>1?'▶':''}</td><td><strong>${o.id}</strong></td><td>${o.nm||'—'}</td>
+<td><span class="bp" style="background:${PC[o.pr]}22;color:${PC[o.pr]}">${o.pr}</span></td>
+<td><span class="bp" style="background:${(PC[o.cp]||'#6b7280')}22;color:${PC[o.cp]||'#6b7280'}">${o.cp==='Home'?'🏠':o.cp}</span></td>
+<td><span class="bdg ${o.cc==='—'?'bh':o.cc==='Direct'?'bd':'bi'}">${o.cc}</span></td><td>${o.cr}</td>
+<td>${o.lt?m2t(o.lt):'—'}</td><td><strong>${fH(o.h.total)}</strong></td>
+<td style="color:var(--direct)">${fH(o.h.direct)}</td><td style="color:var(--indirect)">${fH(o.h.indirect)}</td>
+</tr><tr class="er" id="ex-${i}"><td colspan="11" style="padding:14px">${ivH}</td></tr>`}).join('')}
+// HISTORY
+function rHist(){const sr=(document.getElementById('hSrch').value||'').toLowerCase(),fp=document.getElementById('hFP').value,tb=document.getElementById('hTB');
+let ts=[...S.trs].sort((a,b)=>b.tm-a.tm);if(sr)ts=ts.filter(t=>t.oid.toLowerCase().includes(sr));if(fp)ts=ts.filter(t=>t.fp===fp||t.tp===fp);
+if(!ts.length){tb.innerHTML='<tr><td colspan="8"><div class="empty"><div class="ei">📋</div><p>No movements</p></div></td></tr>';return}
+tb.innerHTML=ts.map(t=>`<tr><td><strong>${m2t(t.tm)}</strong></td><td>${t.oid}</td>
+<td><span class="bp" style="background:${(PC[t.fp]||'#6b7280')}22;color:${PC[t.fp]||'#6b7280'}">${t.fp}</span></td>
+<td><span class="bp" style="background:${(PC[t.tp]||'#6b7280')}22;color:${PC[t.tp]||'#6b7280'}">${t.tp==='Home'?'🏠 Home':t.tp==='GLP B'?'🔀 GLP B':t.tp}</span></td>
+<td><span class="bdg ${t.pc==='—'?'bh':t.pc==='Direct'?'bd':'bi'}">${t.pc}</span></td><td>${t.prl}</td>
+<td><span class="bdg ${t.nc==='—'?'bh':t.nc==='Direct'?'bd':'bi'}">${t.nc}</span></td><td>${t.nr}</td></tr>`).join('')}
+// FLOW BOARD with Direct/Indirect per process
+function rFlow(){const g=document.getElementById('flG');const cps=getCPS();const cl=cps.map(m=>m2t(m));
+// Sync UI selectors
+if(document.getElementById('shiftType'))document.getElementById('shiftType').value=curShift;
+if(document.getElementById('extShift'))document.getElementById('extShift').value=S.extProc||'';
+// Current headcount by process
+const hcG=document.getElementById('hcG');
+if(hcG){const hc={};PROCS.forEach(p=>{hc[p]={total:0,direct:0,indirect:0}});let homeC=0,glpbC=0;
+S.ops.forEach(o=>{const cs=getCur(o.id);if(cs.pr==='Home'){homeC++}else if(cs.pr==='GLP B'){glpbC++}else if(hc[cs.pr]){hc[cs.pr].total++;if(cs.cat==='Direct')hc[cs.pr].direct++;else hc[cs.pr].indirect++}});
+hcG.innerHTML=PROCS.map(p=>`<div class="kc" style="border-left:3px solid ${PC[p]}"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div style="width:10px;height:10px;border-radius:50%;background:${PC[p]}"></div><div style="font-size:12px;font-weight:700;color:${PC[p]}">${p}</div></div><div class="kv">${hc[p].total}</div><div style="font-size:11px;color:var(--t2);margin-top:4px"><span style="color:var(--direct)">D: ${hc[p].direct}</span> · <span style="color:var(--indirect)">I: ${hc[p].indirect}</span></div></div>`).join('')
++(homeC?`<div class="kc" style="border-left:3px solid #6b7280"><div style="font-size:12px;font-weight:700;color:#6b7280;margin-bottom:6px">🏠 Home</div><div class="kv">${homeC}</div></div>`:'')
++(glpbC?`<div class="kc" style="border-left:3px solid #6366f1"><div style="font-size:12px;font-weight:700;color:#6366f1;margin-bottom:6px">🔀 GLP B</div><div class="kv">${glpbC}</div></div>`:'')}
+g.innerHTML=cps.map((cp,ci)=>{const d=getCum(cp);const k=cp.toString();const outs=S.fout[k]||{};
+let procRows=PROCS.map(p=>{const pd=d.pr[p];const ov=outs[p]!==undefined?outs[p]:'';const dh=pd.d;const uph=dh>0&&ov!==''?(parseFloat(ov)/dh):null;
+const secCls={Pick:'pick-sec',Consolidation:'consol-sec',Putaway:'putaway-sec',Wholesale:'wholesale-sec',Abnormal:'abnormal-sec',Sort:'sort-sec'}[p]||'';
+// Indirect role breakdown for this process
+const roleEntries=Object.entries(d.prIR[p]||{}).filter(([r,h])=>h>0);
+const roleHtml=roleEntries.length?roleEntries.map(([r,h])=>`<div class="fls" style="padding:2px 0;font-size:11px"><span style="color:var(--indirect);opacity:.8">⤷ ${r}</span><span style="color:var(--indirect)">${fH(h)}h</span></div>`).join(''):'';
+return `<div class="flow-sec ${secCls}">
+<div class="flow-sec-title" style="color:${PC[p]}">${p}</div>
+<div class="fls"><span>Total</span><span style="font-weight:700">${fH(pd.t)}h</span></div>
+<div class="fls"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct);font-weight:600">${fH(pd.d)}h</span></div>
+<div class="fls"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect);font-weight:600">${fH(pd.i)}h</span></div>
+${roleHtml}
+<div class="fli"><label>Output – ${p}</label><input type="number" min="0" value="${ov}" onchange="updFO('${k}','${p}',this.value)" placeholder="0"></div>
+${uph!==null?`<div style="font-size:11px;color:var(--teal);padding:2px 0">Direct UPH: ${uph.toFixed(1)}</div>`:''}</div>`}).join('');
+// Pick+Consol combined + Abnormal
+const pcD=d.combo.pickConsol;const puD=d.combo.putaway;const abD=d.combo.abnormal;const soD=d.combo.sort;
+const comboHtml=`<div class="flow-sec" style="background:rgba(59,130,246,.06);border-color:rgba(59,130,246,.2)">
+<div class="flow-sec-title" style="color:var(--cyan)">📦 Pick + Consol</div>
+<div class="fls"><span>Total</span><span style="font-weight:700">${fH(pcD.t)}h</span></div>
+<div class="fls"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct)">${fH(pcD.d)}h</span></div>
+<div class="fls"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect)">${fH(pcD.i)}h</span></div></div>
+<div class="flow-sec" style="background:rgba(13,148,136,.06);border-color:rgba(13,148,136,.2)">
+<div class="flow-sec-title" style="color:var(--putaway)">🏗️ Putaway</div>
+<div class="fls"><span>Total</span><span style="font-weight:700">${fH(puD.t)}h</span></div>
+<div class="fls"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct)">${fH(puD.d)}h</span></div>
+<div class="fls"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect)">${fH(puD.i)}h</span></div></div>
+<div class="flow-sec abnormal-sec">
+<div class="flow-sec-title" style="color:var(--red)">⚠️ Abnormal</div>
+<div class="fls"><span>Total</span><span style="font-weight:700">${fH(abD.t)}h</span></div>
+<div class="fls"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct)">${fH(abD.d)}h</span></div>
+<div class="fls"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect)">${fH(abD.i)}h</span></div></div>
+<div class="flow-sec sort-sec">
+<div class="flow-sec-title" style="color:var(--sort)">🔀 Sort</div>
+<div class="fls"><span>Total</span><span style="font-weight:700">${fH(soD.t)}h</span></div>
+<div class="fls"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct)">${fH(soD.d)}h</span></div>
+<div class="fls"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect)">${fH(soD.i)}h</span></div></div>`;
+const totOut=getTotOut(k);const tuD=d.dh>0&&totOut>0?(totOut/d.dh):null;const tuA=d.th>0&&totOut>0?(totOut/d.th):null;
+// All indirect roles breakdown - prominent section
+const allIR=Object.entries(d.ir||{}).filter(([r,h])=>h>0).sort((a,b)=>b[1]-a[1]);
+const irHtml=allIR.length?`<div style="border-top:2px solid var(--indirect);margin:10px 0;padding-top:10px">
+<div style="font-size:11px;color:var(--indirect);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:700">🔧 Indirect Breakdown (${allIR.length} roles, ${fH(d.ih)}h)</div>`+allIR.map(([r,h])=>{
+const pct=d.ih>0?(h/d.ih*100).toFixed(1):'0';
+return `<div class="fls" style="padding:3px 0;font-size:12px"><span style="color:var(--indirect)">⤷ ${r}</span><span style="color:var(--indirect);font-weight:600">${fH(h)}h <span style="opacity:.6;font-size:10px">(${pct}%)</span></span></div>`}).join('')+'</div>':'';
+return `<div class="flc"><h3><span style="color:var(--cyan)">⏰</span> ${cl[ci]}</h3>
+<div class="fls"><span style="color:var(--t2)">Operators</span><span><strong>${d.oc}</strong></span></div>
+<div class="fls"><span style="color:var(--t2)">Total Hours</span><span><strong>${fH(d.th)}</strong></span></div>
+<div class="fls"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct);font-weight:700">${fH(d.dh)}</span></div>
+<div class="fls"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect);font-weight:700">${fH(d.ih)}</span></div>
+${comboHtml}
+<div style="border-top:1px solid var(--brd);margin:8px 0;padding-top:8px"><div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">By Process</div>${procRows}</div>
+<div style="border-top:1px solid var(--brd);margin:8px 0;padding-top:8px">
+<div class="fls"><span>Total Direct UPH</span><span style="color:var(--teal);font-weight:700">${tuD!==null?tuD.toFixed(1):'—'}</span></div>
+<div class="fls"><span>Total UPH</span><span style="color:var(--blue);font-weight:700">${tuA!==null?tuA.toFixed(1):'—'}</span></div></div>
+${irHtml}
+<div class="flow-comment"><label>💬 Comment</label><textarea placeholder="Add notes..." onchange="updFC('${k}',this.value)">${(S.fout[k+'_comment']||'')}</textarea></div>
+</div>`}).join('')}
+function getTotOut(k){const o=S.fout[k]||{};let t=0;PROCS.forEach(p=>{if(o[p]!==undefined&&o[p]!=='')t+=parseFloat(o[p])||0});return t}
+function updFO(k,p,v){if(!S.fout[k])S.fout[k]={};S.fout[k][p]=v;saveS();rFlow()}
+function updFC(k,v){S.fout[k+'_comment']=v;saveS()}
+function updShiftRange(){const ep=S.extProc||'';const maxSE=ep?SHIFTS[curShift].SE_EXT:SHIFTS[curShift].SE;document.getElementById('shiftRange').textContent=m2t(getSS())+' – '+m2t(maxSE)+(ep&&ep!=='all'?' ('+ep+' +1h)':'')}
+function chgShift(v){curShift=v;S.shift=v;saveS();updShiftRange();rFlow();rDash()}
+function chgExt(v){S.extProc=v;saveS();updShiftRange();rFlow();rDash()}
+// ANALYTICS
+function rAn(){const d=getAgg();
+document.getElementById('anG').innerHTML=PROCS.map(p=>{const pd=d.pr[p];const dp2=pd.t>0?(pd.d/pd.t*100):0;
+return `<div class="prc"><div class="pn"><div class="pd" style="background:${PC[p]}"></div>${p}</div>
+<div class="sr"><span class="sl">Total</span><span class="sv">${fH(pd.t)}h</span></div>
+<div class="pdi"><div class="sub direct"><div class="lbl">Direct</div><div class="val" style="color:var(--direct)">${fH(pd.d)}h</div></div><div class="sub indirect"><div class="lbl">Indirect</div><div class="val" style="color:var(--indirect)">${fH(pd.i)}h</div></div></div>
+<div class="sr"><span class="sl">Direct %</span><span class="sv">${dp2.toFixed(1)}%</span></div>
+<div class="sr"><span class="sl">Operators</span><span class="sv">${pd.ops.size}</span></div></div>`}).join('');
+document.getElementById('anCombo').innerHTML=`
+<div class="sumc" style="border-left:4px solid var(--blue)"><h4>📦 Pick + Consolidation</h4>
+<div class="sr"><span>Total</span><span style="font-weight:700">${fH(d.combo.pickConsol.t)}h</span></div>
+<div class="sr"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct);font-weight:700">${fH(d.combo.pickConsol.d)}h</span></div>
+<div class="sr"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect);font-weight:700">${fH(d.combo.pickConsol.i)}h</span></div></div>
+<div class="sumc" style="border-left:4px solid var(--putaway)"><h4>🏗️ Putaway</h4>
+<div class="sr"><span>Total</span><span style="font-weight:700">${fH(d.combo.putaway.t)}h</span></div>
+<div class="sr"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct);font-weight:700">${fH(d.combo.putaway.d)}h</span></div>
+<div class="sr"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect);font-weight:700">${fH(d.combo.putaway.i)}h</span></div></div>
+<div class="sumc" style="border-left:4px solid var(--red)"><h4>⚠️ Abnormal</h4>
+<div class="sr"><span>Total</span><span style="font-weight:700">${fH(d.combo.abnormal.t)}h</span></div>
+<div class="sr"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct);font-weight:700">${fH(d.combo.abnormal.d)}h</span></div>
+<div class="sr"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect);font-weight:700">${fH(d.combo.abnormal.i)}h</span></div></div>
+<div class="sumc" style="border-left:4px solid var(--sort)"><h4>🔀 Sort</h4>
+<div class="sr"><span>Total</span><span style="font-weight:700">${fH(d.combo.sort.t)}h</span></div>
+<div class="sr"><span style="color:var(--direct)">Direct</span><span style="color:var(--direct);font-weight:700">${fH(d.combo.sort.d)}h</span></div>
+<div class="sr"><span style="color:var(--indirect)">Indirect</span><span style="color:var(--indirect);font-weight:700">${fH(d.combo.sort.i)}h</span></div></div>`}
+// VALIDATION
+function rVal(){const issues=[];const oids=new Set(S.ops.map(o=>o.id));
+// Daily reminders
+issues.push({t:'i',m:'📋 DAILY REMINDERS: 1) Audit  2) Roll Call SOS (Start of Shift)  3) Roll Call EOS (End of Shift)'});
+S.trs.forEach(t=>{if(!oids.has(t.oid))issues.push({t:'e',m:`Operator ${t.oid} has transfers but not registered`})});
+const ic={};S.ops.forEach(o=>{ic[o.id]=(ic[o.id]||0)+1});Object.entries(ic).forEach(([id,c])=>{if(c>1)issues.push({t:'e',m:`Operator ${id} registered ${c} times`})});
+const maxSEv=S.extProc?SHIFTS[curShift].SE_EXT:SHIFTS[curShift].SE;S.trs.forEach(t=>{if(t.tm<getSS()||t.tm>maxSEv)issues.push({t:'e',m:`Transfer ${t.oid} at ${m2t(t.tm)} outside shift`});if(!t.nc&&t.tp!=='Home')issues.push({t:'w',m:`Transfer ${t.oid} at ${m2t(t.tm)} missing category`})});
+S.ops.forEach(op=>{const ivs=getIvs(op.id);ivs.forEach(v=>{if(netMin(v.s,v.e)<0)issues.push({t:'e',m:`${op.id}: negative interval ${m2t(v.s)}-${m2t(v.e)}`})})});
+const d=getAgg();const full=S.ops.filter(o=>{const cs=getCur(o.id);return cs.pr!=='Home'&&cs.pr!=='GLP B'}).length;const hm=S.ops.length-full;
+const ep=S.extProc||'';if(full>0&&hm===0){const expH=S.ops.reduce((s,o)=>{const cs=getCur(o.id);if(cs.pr==='Home'||cs.pr==='GLP B')return s;return s+getFSH(cs.pr)},0);if(Math.abs(d.th-expH)>0.01)issues.push({t:'w',m:`Hours ${fH(d.th)} ≠ expected ${fH(expH)}`})}
+// Home operators with exact time
+const homeOps=S.ops.filter(o=>{const cs=getCur(o.id);return cs.pr==='Home'||cs.pr==='GLP B'});
+if(homeOps.length>0){
+homeOps.forEach(op=>{const dest=getCur(op.id).pr;const homeTr=S.trs.filter(t=>t.oid===op.id&&(t.tp==='Home'||t.tp==='GLP B')).sort((a,b)=>b.tm-a.tm)[0];const h=getHrs(op.id);
+issues.push({t:'w',m:`${dest==='GLP B'?'🔀':'🏠'} ${op.id}${op.nm?' ('+op.nm+')':''} → ${dest} at ${homeTr?m2t(homeTr.tm):'?'} — worked ${fH(h.total)}h (Direct: ${fH(h.direct)}h, Indirect: ${fH(h.indirect)}h)`})});
+issues.push({t:'w',m:`Total: ${homeOps.length} operator(s) Home/GLP B. ${full} full-shift + partial = ${fH(d.th)}h${ep?' ('+ep+' extended +1h)':''}`})}
+S.ops.forEach(op=>{const ts=S.trs.filter(t=>t.oid===op.id).sort((a,b)=>a.tm-b.tm);let cp=op.pr;ts.forEach(t=>{if(t.fp!==cp)issues.push({t:'e',m:`${op.id} at ${m2t(t.tm)}: From=${t.fp} but expected ${cp}`});cp=t.tp})});
+if(issues.length<=1)issues.push({t:'o',m:'All validations passed ✓'});
+document.getElementById('valList').innerHTML=issues.map(i=>`<div class="vi ${i.t}"><div class="vic">${i.t==='e'?'❌':i.t==='w'?'⚠️':i.t==='i'?'📌':'✅'}</div><div>${i.m}</div></div>`).join('');
+const ec=issues.filter(i=>i.t==='e'||i.t==='w').length;const b=document.getElementById('valBadge');if(ec>0){b.style.display='inline';b.textContent=ec}else b.style.display='none'}
+// SETTINGS
+function expJSON(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wlc_data.json';a.click();toast('JSON exported')}
+function expCSV(){let c='ID,Name,OT,OT Process,Start Time,Start Process,Current Process,Category,Role,Total H,Direct H,Indirect H\n';S.ops.forEach(o=>{const cs=getCur(o.id),h=getHrs(o.id);c+=`${o.id},"${o.nm||''}",${o.ot?'Yes':'No'},${o.otPr||''},${o.st?m2t(o.st):'06:00'},${o.pr},${cs.pr},${cs.cat},${cs.rl},${h.total.toFixed(2)},${h.direct.toFixed(2)},${h.indirect.toFixed(2)}\n`});const b=new Blob([c],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='operators.csv';a.click();toast('CSV exported')}
+function confirmReset(){document.getElementById('modalC').innerHTML=`<div class="modal-o" onclick="clM()"><div class="modal" onclick="event.stopPropagation()"><h3>⚠️ Reset All Data?</h3><p style="color:var(--t2);font-size:14px">This permanently deletes all data.</p><div class="ma"><button class="btn btn3" onclick="clM()">Cancel</button><button class="btn btn2" onclick="doReset()">🗑️ Reset</button></div></div></div>`}
+function clM(){document.getElementById('modalC').innerHTML=''}
+function doReset(){S=dS();saveS();clM();toast('All data reset');rDash();rOps();rTrs()}
+// CLOCK
+function updClk(){const n=new Date();document.getElementById('curTime').textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function init(){document.getElementById('shiftDate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});document.getElementById('trTm').value=new Date().toTimeString().slice(0,5);
+curShift=S.shift||'day';
+updShiftRange();
+updClk();setInterval(updClk,1000);rDash();rOps();rTrs();rVal()}
+init();
+
+// === FIREBASE ONLINE SYNC ===
+let fbApp=null,fbDb=null,fbRef=null,fbConnected=false,fbIgnoreNext=false;
+function getFBConfig(){try{return JSON.parse(localStorage.getItem('wlc2_fb'))||null}catch(e){return null}}
+function saveFBConfig(c){localStorage.setItem('wlc2_fb',JSON.stringify(c))}
+function clearFBConfig(){localStorage.removeItem('wlc2_fb')}
+function updSyncBadge(connected,msg){const b=document.getElementById('syncBadge');if(!b)return;if(connected){b.style.background='rgba(0,212,170,.15)';b.style.color='var(--teal)';b.style.borderColor='rgba(0,212,170,.3)';b.innerHTML='<span>🟢 '+msg+'</span>'}else{b.style.background='rgba(239,68,68,.15)';b.style.color='var(--red)';b.style.borderColor='rgba(239,68,68,.3)';b.innerHTML='<span>🔴 '+msg+'</span>'}}
+function connectFB(auto){
+const url=document.getElementById('fbUrl')?document.getElementById('fbUrl').value.trim():'';
+const key=document.getElementById('fbKey')?document.getElementById('fbKey').value.trim():'';
+const room=document.getElementById('fbRoom')?document.getElementById('fbRoom').value.trim()||'default':'default';
+const cfg=auto||null;
+const fUrl=cfg?cfg.url:url;const fKey=cfg?cfg.key:key;const fRoom=cfg?cfg.room:room;
+if(!fUrl||!fKey){if(!auto)sAlert('fbStatus','Enter Database URL and API Key','e');updSyncBadge(false,'Offline');return}
+try{
+if(fbApp){try{fbApp.delete()}catch(e){}}
+fbApp=firebase.initializeApp({apiKey:fKey,databaseURL:fUrl},'wlc_'+Date.now());
+fbDb=firebase.database(fbApp);
+fbRef=fbDb.ref('wlc2/'+fRoom);
+// Listen for real-time changes
+fbRef.on('value',function(snap){
+const val=snap.val();
+if(val&&!fbIgnoreNext){S=val;if(!S.ops)S.ops=[];if(!S.trs)S.trs=[];if(!S.fout)S.fout={};if(!S.sd)S.sd=new Date().toISOString().slice(0,10);if(!S.shift)S.shift='day';if(S.extProc===undefined)S.extProc='';
+localStorage.setItem('wlc2',JSON.stringify(S));curShift=S.shift||'day';updShiftRange();rDash();rOps();rTrs();rFlow();rVal()}
+fbIgnoreNext=false});
+// Connection state
+fbDb.ref('.info/connected').on('value',function(snap){
+fbConnected=snap.val()===true;
+updSyncBadge(fbConnected,fbConnected?'Online ('+fRoom+')':'Reconnecting...')});
+if(!auto){saveFBConfig({url:fUrl,key:fKey,room:fRoom});sAlert('fbStatus','✅ Connected to Firebase! Room: '+fRoom,'s');toast('🟢 Online mode — syncing')}
+updSyncBadge(true,'Connecting...');
+}catch(e){updSyncBadge(false,'Error');if(!auto)sAlert('fbStatus','Connection error: '+e.message,'e');console.error('FB error:',e)}}
+function disconnectFB(){if(fbRef)fbRef.off();if(fbApp){try{fbApp.delete()}catch(e){}}fbApp=null;fbDb=null;fbRef=null;fbConnected=false;clearFBConfig();updSyncBadge(false,'Offline');toast('Disconnected from sync')}
+// Override saveS to also push to Firebase
+const _origSaveS=saveS;
+saveS=function(){localStorage.setItem('wlc2',JSON.stringify(S));if(fbRef&&fbConnected){fbIgnoreNext=true;fbRef.set(S).catch(function(e){console.error('FB save error:',e);fbIgnoreNext=false})}};
+// Auto-connect on load
+(function(){const cfg=getFBConfig();if(cfg){setTimeout(function(){if(document.getElementById('fbUrl'))document.getElementById('fbUrl').value=cfg.url||'';if(document.getElementById('fbKey'))document.getElementById('fbKey').value=cfg.key||'';if(document.getElementById('fbRoom'))document.getElementById('fbRoom').value=cfg.room||'default';connectFB(cfg)},500)}else{updSyncBadge(false,'Offline')}})();
+</script>
+</body>
+</html>
